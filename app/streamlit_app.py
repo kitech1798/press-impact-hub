@@ -232,7 +232,7 @@ def outcome_form(r: dict) -> None:
         return
     try:
         s = O.Submission(
-            release_id=rid, release_title=r["title"], name=name or "", used=tuple(used or ()), contacted=contacted == "yes",
+            release_id=rid, release_title=r["title"], release_date=r["date"], name=name or "", used=tuple(used or ()), contacted=contacted == "yes",
             from_=tuple(sub["from_"] or ()), count=sub["count"] or "", first=sub["first"] or "", origin=sub["origin"] or "",
             media=tuple(sub["media"] or ()), case=sub["case"] or "", stage=sub["stage"] or ("none" if contacted == "no" else ""),
             project_name=sub["project_name"] or "", project_status=sub["project_status"] or "", partner=sub["partner"] or "",

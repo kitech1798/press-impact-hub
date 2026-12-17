@@ -118,3 +118,24 @@ def test_shown_stages_lists_branches_side_by_side_without_rank() -> None:
 def test_stage_rank_order_is_contract() -> None:
     assert list(O.STAGES) == ["transfer", "startup", "project", "meeting", "contact", "none"]
     assert set(O.STAGE_CHOICES) == set(O.STAGES) - {"none"}
+
+
+def test_row_is_human_readable_and_carries_release_date() -> None:
+    """시트는 재혁님이 읽고 판단하는 화면 — 선택지는 한글, 보도자료는 번호·제목·배포일로 찾을 수 있어야 한다."""
+    s = O.validate(sub(stage="transfer", company="㈜가나", transfer_status="contracted", amount="gte100m", impact="helped",
+                       release_date="2026-10-01"), REL, date(2026, 12, 1))
+    row = dict(zip(O.SHEET_HEADER, O.to_row(s, datetime(2026, 12, 17, 9, 5))))
+    assert O.SHEET_HEADER[:5] == ["제출시각", "release_id", "보도자료", "배포일", "이름"]
+    assert (row["제출시각"], row["release_id"], row["보도자료"], row["배포일"]) == ("2026-12-17 09:05", "14447", "페페", "2026-10-01")
+    assert (row["기사 활용"], row["연락 주체"], row["곳 수"], row["첫 연락"]) == ("기업·기관 미팅 자료로", "기업", "1곳", "1주 이내")
+    assert (row["진행 단계"], row["기술이전 상태"], row["금액 구간"], row["보도 영향"]) == (
+        "기술이전", "계약 완료", "1억 원 이상", "보도가 도움이 됐다")
+    assert O.validate(sub(contacted=False, release_date="2026-10-01"), REL, date(2026, 12, 1)).release_date == "2026-10-01"
+
+
+def test_summary_reads_korean_and_code_stages_alike() -> None:
+    """시트의 '진행 단계'가 한글(새 방식)이든 코드(옛 줄)든 같은 단계로 센다."""
+    s = O.summarize(rows(("1", "미팅·기술상담", "O"), ("1", "기술이전", "O"), ("2", "meeting", "O"), ("3", "연락 없음", "O")))
+    assert s["1"].stages == ("transfer", "meeting") and s["2"].stages == ("meeting",) and s["3"].stage == "none"
+    f = O.funnel(s, ["1", "2", "3"])
+    assert (f["meeting"], f["transfer"], f["no_contact"]) == (2, 1, 1)

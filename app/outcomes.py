@@ -52,11 +52,14 @@ AMOUNT = {"lt10m": "1천만 원 미만", "10m-50m": "1천만~5천만 원", "50m-
           "undisclosed": "미정·비공개"}
 
 # 시트 열 — 순서가 곧 계약. 앞쪽은 앱이 쓰고, '확인'·'검토 메모'는 재혁님이 시트에서 쓴다.
+# 선택지는 코드가 아니라 화면에 보인 한글 그대로 적는다 — 시트를 읽는 사람이 표 없이 판단할 수 있게(2026-12-17 결정).
+# 집계(summarize)는 '진행 단계'를 한글·코드 둘 다 읽는다(STAGE_CODE).
 SHEET_HEADER = [
-    "제출시각", "release_id", "보도자료", "이름", "기사 활용", "연락", "연락 주체", "곳 수", "첫 연락", "시작 경로",
+    "제출시각", "release_id", "보도자료", "배포일", "이름", "기사 활용", "연락", "연락 주체", "곳 수", "첫 연락", "시작 경로",
     "본 매체", "사례", "진행 단계", "과제명", "과제 상태", "협력 기관", "기업명", "기술이전 상태", "금액 구간",
     "창업 기업명", "창업 상태", "보도 영향", "확인", "검토 메모",
 ]
+STAGE_CODE = {**{c: c for c in STAGES}, **{label: c for c, label in STAGES.items()}}  # 한글·코드 → 코드
 CONFIRMED = "O"
 MAX_TEXT = 300
 NAME_LEN = (2, 20)
@@ -89,6 +92,7 @@ class Submission:
     startup_name: str = ""
     startup_status: str = ""
     impact: str = ""
+    release_date: str = ""  # 'YYYY-MM-DD' — 시트에서 보도자료를 날짜로 정렬·대조하려고 함께 적는다
 
 
 def first_options(released: date, today: date) -> dict[str, str]:
@@ -124,7 +128,8 @@ def validate(sub: Submission, released: date, today: date) -> Submission:
     if not set(sub.used) <= USED.keys():
         raise InvalidSubmission("알 수 없는 선택지가 있습니다.")
     if not sub.contacted:
-        return Submission(sub.release_id, sub.release_title, name, sub.used, False, stage="none")
+        return Submission(sub.release_id, sub.release_title, name, sub.used, False, stage="none",
+                          release_date=sub.release_date)
     need = [(sub.from_, "연락 주체"), (sub.count, "연락 온 곳 수"), (sub.first, "첫 연락 시기"),
             (sub.origin, "연락이 시작된 경로"), (sub.stage, "진행 단계")]
     for v, label in need:
@@ -155,16 +160,25 @@ def validate(sub: Submission, released: date, today: date) -> Submission:
         startup_name=clean_text(sub.startup_name) if keep == "startup" else "",
         startup_status=sub.startup_status if keep == "startup" else "",
         impact=sub.impact if keep in detail else "",
+        release_date=sub.release_date,
     )
 
 
+def _label(table: Mapping[str, str], code: str) -> str:
+    return table.get(code, code)
+
+
 def to_row(sub: Submission, now: datetime) -> list[str]:
-    """SHEET_HEADER 순서의 한 줄. '확인'·'검토 메모'는 비워 둔다(사람이 채움)."""
-    j = ", ".join
-    return [now.isoformat(timespec="seconds"), sub.release_id, clean_text(sub.release_title, 120), sub.name, j(sub.used),
-            "있음" if sub.contacted else "없음", j(sub.from_), sub.count, sub.first, sub.origin, j(sub.media), sub.case,
-            sub.stage, sub.project_name, sub.project_status, sub.partner, sub.company, sub.transfer_status, sub.amount,
-            sub.startup_name, sub.startup_status, sub.impact, "", ""]
+    """SHEET_HEADER 순서의 한 줄. 선택지는 화면에 보인 한글로 적는다. '확인'·'검토 메모'는 비워 둔다(사람이 채움)."""
+    def many(table: Mapping[str, str], codes: Iterable[str]) -> str:
+        return ", ".join(_label(table, c) for c in codes)
+
+    return [now.strftime("%Y-%m-%d %H:%M"), sub.release_id, clean_text(sub.release_title, 120), sub.release_date,
+            sub.name, many(USED, sub.used), "있음" if sub.contacted else "없음", many(FROM, sub.from_),
+            _label(COUNT, sub.count), _label(FIRST, sub.first), _label(ORIGIN, sub.origin), ", ".join(sub.media), sub.case,
+            _label(STAGES, sub.stage), sub.project_name, _label(PROJECT_STATUS, sub.project_status), sub.partner,
+            sub.company, _label(TRANSFER_STATUS, sub.transfer_status), _label(AMOUNT, sub.amount),
+            sub.startup_name, _label(STARTUP_STATUS, sub.startup_status), _label(IMPACT, sub.impact), "", ""]
 
 
 # ── 집계 (공개용) ────────────────────────────────────────────────
@@ -190,7 +204,8 @@ def summarize(rows: Iterable[Mapping[str, object]]) -> dict[str, ReleaseOutcome]
             continue
         bucket = by.setdefault(rid, {"ok": [], "wait": []})
         ok = str(r.get("확인", "")).strip().upper() == CONFIRMED
-        bucket["ok" if ok else "wait"].append(str(r.get("진행 단계", "")).strip())
+        raw_stage = str(r.get("진행 단계", "")).strip()
+        bucket["ok" if ok else "wait"].append(STAGE_CODE.get(raw_stage, raw_stage))
     out = {}
     for rid, b in by.items():
         uniq = sorted({s for s in b["ok"] if s in STAGE_RANK}, key=STAGE_RANK.__getitem__, reverse=True)
