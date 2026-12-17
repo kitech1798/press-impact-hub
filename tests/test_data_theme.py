@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 
+import outcomes as O
 import theme as T
 from store import LocalStore, OffStore, StoreError, open_store
 
@@ -126,7 +127,7 @@ def test_people_panel_separates_contacts() -> None:
 
 
 def test_outcome_disclosure_notice_appears_once() -> None:
-    html = T.outcome_summary("", 0, 2)
+    html = T.outcome_summary((), 0, 2)
     assert html.count("확인한 기록만") == 1 and "<h3>" not in html  # 섹션 제목과 겹치는 소제목 없음
     assert "확인한 기록만" not in T.footer("2026-12-17", D.COUNT_RULE)
 
@@ -145,3 +146,28 @@ def test_reader_text_has_no_operator_words() -> None:
            "어요", "해요", "있어요", "달라요", "셨어요"]
     hits = [(b, s) for s in shown for b in bad if b in s]
     assert hits == []
+
+
+def test_branch_badges_have_no_rank_wording() -> None:
+    """갈래가 둘 확인되면 둘 다 나란히, '가장 멀리 간'이라는 말 없이. 카드는 대표 하나 + '+1'."""
+    head = T.outcome_summary(O.shown_stages(("transfer", "project")), 2, 0)
+    assert "후속 과제" in head and "기술이전" in head and "가장 멀리" not in head
+    assert "가장 멀리 간 단계" in T.outcome_summary(O.shown_stages(("meeting", "contact")), 2, 0)  # 연락→미팅 구간은 써도 된다
+    c = T.card(rel(), O.shown_stages(("transfer", "project")))
+    assert "후속 과제" in c and "+1" in c and "기술이전" in c  # 숨은 갈래는 title·aria-label로 남는다
+    assert T.detail_header(rel(), ("project", "transfer")).count("class='badge'") == 2
+
+
+def test_same_stage_same_name_across_analysis() -> None:
+    """빈 상태 범례와 누적 막대가 같은 이름을 쓰고, 갈래는 '그 뒤 갈래' 묶음으로 보인다."""
+    legend = T.stage_legend()
+    assert T.CUM_LABELS["contact"] in legend and T.CUM_LABELS["meeting"] in legend
+    assert "단순 연락" not in legend and "그 뒤 갈래" in legend
+    src = (ROOT / "app" / "streamlit_app.py").read_text(encoding="utf-8")
+    assert "성과 기록 확인" not in src and "확인된 기록 있음" in src
+
+
+def test_article_count_wording_keeps_automatic_judgement() -> None:
+    """원천은 '자동 확정 + 사람 O'를 센다 — 화면이 '홍보실이 확인한 기사만'이라고 사람 확인만 있는 듯 쓰지 않는다."""
+    src = (ROOT / "app" / "streamlit_app.py").read_text(encoding="utf-8") + D.COUNT_RULE
+    assert "홍보실이 확인한 기사" not in src and "판정·확인된 기사" in D.COUNT_RULE

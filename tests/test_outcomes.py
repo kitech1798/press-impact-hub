@@ -107,6 +107,14 @@ def test_funnel_one_release_can_sit_in_several_branches() -> None:
     assert (f["project"], f["transfer"], f["startup"]) == (1, 1, 0) and f["contact"] == 1
 
 
+def test_shown_stages_lists_branches_side_by_side_without_rank() -> None:
+    """갈래가 둘 이상 확인되면 모두 보인다 — 기술이전이 과제·창업을 '넘어선' 단계로 대신하지 않는다."""
+    assert O.shown_stages(("transfer", "project", "contact")) == ("project", "transfer")
+    assert O.shown_stages(("startup", "transfer")) == ("transfer", "startup")
+    assert O.shown_stages(("meeting", "contact")) == ("meeting",)  # 연락 → 미팅 구간만 '가장 멀리'
+    assert O.shown_stages(("none",)) == ("none",) and O.shown_stages(()) == ()
+
+
 def test_stage_rank_order_is_contract() -> None:
     assert list(O.STAGES) == ["transfer", "startup", "project", "meeting", "contact", "none"]
     assert set(O.STAGE_CHOICES) == set(O.STAGES) - {"none"}

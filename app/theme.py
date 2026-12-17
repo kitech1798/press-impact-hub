@@ -16,7 +16,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 from urllib.parse import quote, urlparse
 
-from outcomes import STAGES
+from outcomes import BRANCHES, STAGES
 
 # ── 토큰 ─────────────────────────────────────────────────────────
 BG, S1, S2 = "#05060B", "#0D0F18", "#151827"
@@ -27,6 +27,7 @@ STAGE_COLORS = {  # 데이터 색 — 의미와 1:1. 기술이전=앰버(핵심)
     "transfer": "#FBBF24", "startup": "#F472B6", "project": "#34D399",
     "meeting": "#60A5FA", "contact": "#A1A1AA", "none": "#52525B",
 }
+CUM_LABELS = {"contact": "연락 있음", "meeting": "미팅 이상"}  # 누적 구간 이름 — 분석 막대와 빈 상태 범례가 같이 쓴다
 APP_NAME = "KITECH 보도 성과"
 ORG = "한국생산기술연구원 전략홍보실"
 
@@ -66,6 +67,8 @@ _CSS = """
 .stApp *:not([data-testid="stIconMaterial"]):not([class*="material"]):not([class*="Material"]){
 font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Malgun Gothic',sans-serif !important;}
 html,body,.stApp{background:var(--bg) !important;color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased;}
+/* Streamlit 마크다운 요소는 word-break:break-word를 따로 걸어 body의 keep-all을 덮는다(1.57 실측) — 요소에 직접 건다 */
+.stApp p,.stApp h1,.stApp h2,.stApp h3,.stApp li,.stApp span,.stApp label,.stApp a,.stApp div.k{word-break:keep-all !important;overflow-wrap:break-word;}
 .stApp::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.045;background-image:url("__NOISE__");}
 [data-testid="stAppViewContainer"],[data-testid="stHeader"]{position:relative;z-index:1;}
 [data-testid="stHeader"]{background:transparent;height:0;}
@@ -83,7 +86,7 @@ html,body,.stApp{background:var(--bg) !important;color:var(--ink);word-break:kee
 /* ── 상단 바 ── */
 .nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
 padding:16px 0;margin:0 0 8px;background:linear-gradient(var(--bg) 60%,transparent);}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:var(--t4);letter-spacing:-.01em;}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:var(--t4);letter-spacing:-.01em;}
 .brand i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--a1),var(--a2),var(--a3),var(--a4),var(--a1));
 box-shadow:0 0 18px rgba(157,92,255,.55);}
 .brand small{color:var(--mute);font-weight:500;font-size:var(--t5);}
@@ -239,7 +242,7 @@ font-size:15px;color:var(--ink);transition:background .18s var(--ease);}
 .photos figure:last-child:nth-child(even){grid-column:1/-1;}
 .photos figcaption{font-size:13px;color:var(--mute);padding:10px 14px;line-height:1.6;}
 .mchips{display:flex;flex-wrap:wrap;gap:8px;}
-.mchip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--s2);
+.mchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--s2);
 font-size:14px;font-weight:600;color:var(--ink);transition:border-color .18s var(--ease),transform .18s var(--ease);}
 .mchip:hover{border-color:var(--accent);transform:translateY(-1px);}
 .mchip em{font-style:normal;font-size:12px;color:var(--mute);font-weight:600;}
@@ -269,6 +272,12 @@ radial-gradient(80% 140% at 100% 0%,rgba(251,191,36,.10),transparent 60%),var(--
 .anchor{scroll-margin-top:96px;}
 .rec-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:700;font-size:15px;color:var(--ink);background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.38);transition:background .18s var(--ease);}
 .rec-link:hover{background:rgba(167,139,250,.18);}
+.rec-link.m-only{display:none;margin:-16px 0 24px;}
+@media(max-width:640px){.rec-link.m-only{display:flex;}}
+.steps .grp{gap:8px;flex-wrap:wrap;border-style:dashed;background:none;}
+.steps .grp b{font-size:13px;font-weight:700;color:var(--mute);}
+.steps .grp span{display:inline-flex;align-items:center;gap:6px;}
+.badges{display:inline-flex;flex-wrap:wrap;gap:6px;}
 .plbl{font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 4px;padding-top:16px;border-top:1px solid var(--line);}
 .empty .steps{justify-content:center;margin:24px 0 0;}
 .empty .steps-cap{margin:24px 0 0;font-size:13px;font-weight:700;color:var(--mute);}
@@ -333,6 +342,18 @@ def stage_badge(stage: str) -> str:
             f"{esc(STAGES[stage])}</span>")
 
 
+def stage_badges(stages: Iterable[str], compact: bool = False) -> str:
+    """outcomes.shown_stages() 결과를 배지로. 갈래는 나란히(서열 없음). compact면 첫 배지 + '+n'."""
+    st = [s for s in stages if s in STAGES]
+    if not st:
+        return ""
+    if compact and len(st) > 1:
+        extra = ", ".join(STAGES[s] for s in st[1:])
+        return (f"<span class='badges'>{stage_badge(st[0])}<span class='badge wait' title='{esc(extra)}' "
+                f"aria-label='그 밖에 {esc(extra)}'>+{len(st) - 1}</span></span>")
+    return "<span class='badges'>" + "".join(stage_badge(s) for s in st) + "</span>"
+
+
 def pending_badge(n: int) -> str:
     return f"<span class='badge wait'>성과 확인 중 {n}건</span>" if n else ""
 
@@ -386,11 +407,11 @@ def people_line(r: Mapping[str, Any]) -> str:
     return f"{esc(names)} <span style='color:var(--mute)'>· {esc(ps[0]['dept'])}</span>"
 
 
-def card(r: Mapping[str, Any], stage: str = "", pending: int = 0) -> str:
+def card(r: Mapping[str, Any], stages: Sequence[str] = (), pending: int = 0) -> str:
     who = people_line(r)
     rid = quote(str(r["id"]))
     tag = f"<span class='chip'>{esc(r['type'])}</span>" if r.get("type") and r["type"] != "분류 대기" else ""
-    right = stage_badge(stage) or pending_badge(pending)
+    right = stage_badges(stages, compact=True) or pending_badge(pending)
     return (
         f"<a class='pc' href='?r={rid}' target='_self' aria-label='{esc(r['title'])} 자세히 보기'>"
         f"<div class='ph'>{_photo(r)}<div class='tag'>{tag}</div><div class='dt mono'>{esc(fmt_date(r['date']))}</div></div>"
@@ -420,7 +441,7 @@ def back_link() -> str:
     return f"<a class='back' href='?' target='_self'>{_icon(ICON_ARROW_L, 18)}전체 보도자료</a>"
 
 
-def detail_header(r: Mapping[str, Any], stage: str = "", pending: int = 0) -> str:
+def detail_header(r: Mapping[str, Any], stages: Sequence[str] = (), pending: int = 0) -> str:
     imgs = r.get("images") or []
     bg = safe_url(imgs[0]["src"]) if imgs else ""
     bg_html = (f"<div class='bgimg' style=\"background-image:url('{bg}')\"></div>" if bg else
@@ -429,7 +450,7 @@ def detail_header(r: Mapping[str, Any], stage: str = "", pending: int = 0) -> st
     tag = f"<span class='chip'>{esc(r['type'])}</span>" if r.get("type") and r["type"] != "분류 대기" else ""
     subs = "".join(f"<li>{esc(s)}</li>" for s in r.get("subtitles") or [])
     return (f"<header class='dh'>{bg_html}<div class='in'><div class='meta'><span class='chip mono'>{esc(fmt_date(r['date']))}</span>"
-            f"{tag}{stage_badge(stage) or pending_badge(pending)}</div><h1>{esc(r['title'])}</h1>"
+            f"{tag}{stage_badges(stages) or pending_badge(pending)}</div><h1>{esc(r['title'])}</h1>"
             f"{f'<ul class=subs>{subs}</ul>' if subs else ''}</div></header>")
 
 
@@ -490,9 +511,10 @@ def people_panel(r: Mapping[str, Any]) -> str:
     return f"<div class='panel'><div class='lbl'>연구자</div>{body}{extra}</div>"
 
 
-def record_link(anchor: str = "record") -> str:
-    """오른쪽 패널에서 맨 아래 성과 기록으로 바로 내려가는 버튼."""
-    return f"<a class='rec-link' href='#{esc(anchor)}' target='_self'>이 보도 이후 성과 기록하기 ↓</a>"
+def record_link(anchor: str = "record", mobile: bool = False) -> str:
+    """성과 기록으로 바로 내려가는 버튼. mobile=True는 좁은 화면에서만 보인다(열이 쌓이면 오른쪽 패널이 본문 아래로 밀리므로)."""
+    cls = "rec-link m-only" if mobile else "rec-link"
+    return f"<a class='{cls}' href='#{esc(anchor)}' target='_self'>이 보도 이후 성과 기록하기 ↓</a>"
 
 
 def anchor(name: str) -> str:
@@ -530,19 +552,28 @@ def article_cards(arts: Iterable[Mapping[str, str]]) -> str:
 
 
 def stage_legend() -> str:
-    """성과 분석의 빈 상태 안에 넣는 한 줄 범례 — 연락 → 미팅까지 이어지고, 그 뒤 세 갈래로 나뉜다."""
-    def dot(c: str) -> str:
-        return f"<li><i style='background:{STAGE_COLORS[c]}'></i>{esc(STAGES[c])}</li>"
+    """성과 분석의 빈 상태 안 한 줄 범례 — 연락 있음 → 미팅 이상(누적), 그 뒤는 세 갈래 묶음(순서 아님)."""
+    def dot(c: str, label: str) -> str:
+        return f"<i style='background:{STAGE_COLORS[c]}'></i>{esc(label)}"
     arrow = "<li class='to' aria-hidden='true'>→</li>"
-    items = dot("contact") + arrow + dot("meeting") + arrow + "".join(dot(c) for c in ("project", "transfer", "startup"))
-    return (f"<p class='steps-cap'>이런 단계로 모입니다</p><ul class='steps' aria-label='성과 단계: 연락, 미팅, "
-            f"그 뒤 후속 과제·기술이전·창업 갈래'>{items}</ul>")
+    grp = "".join(f"<span>{dot(c, STAGES[c])}</span>" for c in BRANCHES)
+    items = (f"<li>{dot('contact', CUM_LABELS['contact'])}</li>{arrow}<li>{dot('meeting', CUM_LABELS['meeting'])}</li>{arrow}"
+             f"<li class='grp'><b>그 뒤 갈래</b>{grp}</li>")
+    return (f"<p class='steps-cap'>이런 단계로 모입니다</p><ul class='steps' aria-label='성과 단계: 연락 있음, 미팅 이상, "
+            f"그 뒤 갈래 후속 과제·기술이전·창업'>{items}</ul>")
 
 
-def outcome_summary(stage: str, confirmed: int, pending: int) -> str:
-    """상세 화면 성과 칸 머리. '확인한 기록만 공개' 안내는 여기 한 번만 둔다."""
+def outcome_summary(stages: Sequence[str], confirmed: int, pending: int) -> str:
+    """상세 화면 성과 칸 머리. stages는 outcomes.shown_stages() 결과. '확인한 기록만 공개' 안내는 여기 한 번만 둔다."""
     if confirmed:
-        head = f"<div class='oc'>{stage_badge(stage)}<span style='color:var(--mute);font-size:14px'>확인된 기록 {confirmed}건 중 가장 멀리 간 단계</span></div>"
+        st = list(stages)
+        if any(s in BRANCHES for s in st):
+            note = f"확인된 기록 {confirmed}건 · 이어진 갈래"
+        elif st and st[0] in ("contact", "meeting"):
+            note = f"확인된 기록 {confirmed}건 중 가장 멀리 간 단계"
+        else:
+            note = f"확인된 기록 {confirmed}건"
+        head = f"<div class='oc'>{stage_badges(st)}<span style='color:var(--mute);font-size:14px'>{note}</span></div>"
     else:
         head = "<p>아직 확인된 성과 기록이 없습니다. 이 보도 이후 연락·미팅·과제·기술이전·창업이 있었다면 아래에 남겨 주세요.</p>"
     wait = f"<p style='margin:10px 0 0'>{pending_badge(pending)}</p>" if pending else ""

@@ -207,6 +207,20 @@ BEYOND_MEETING = frozenset({"meeting", "project", "transfer", "startup"})
 BRANCHES = ("project", "transfer", "startup")
 
 
+def shown_stages(stages: Iterable[str]) -> tuple[str, ...]:
+    """화면에 보일 단계. 갈래(후속 과제·기술이전·창업)가 확인됐으면 확인된 갈래를 모두 — 순서는 BRANCHES 고정이며 서열이 아니다.
+    갈래가 없으면 연락 → 미팅 사이에서 가장 멀리 간 단계 하나(이 구간만 '가장 멀리'가 뜻을 가진다). 없으면 ().
+    """
+    got = set(stages)
+    branches = tuple(b for b in BRANCHES if b in got)
+    if branches:
+        return branches
+    for code in ("meeting", "contact", "none"):
+        if code in got:
+            return (code,)
+    return ()
+
+
 def funnel(summary: Mapping[str, ReleaseOutcome], release_ids: Iterable[str]) -> dict[str, int]:
     """보도자료 단위 집계.
 
