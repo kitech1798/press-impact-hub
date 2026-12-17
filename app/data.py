@@ -10,6 +10,10 @@ from typing import Any
 DATA_JSON = Path(__file__).resolve().parents[1] / "data" / "releases.json"
 PENDING = "분류 대기"
 KIND_LABEL = {PENDING: "최근 보도"}  # 분류 전인 최근 보도자료 — 내부 용어(분류 대기)를 화면에 내지 않는다
+# 기사 집계 기준 — 원천(보도성과 meta)의 운영자용 문장을 열람자 말로 옮긴 것. 숫자는 확인한 기사만이라 실제보다 적을 수 있다.
+COUNT_RULE = ("기사 수는 네이버 뉴스에서 배포일 3일 전부터 60일 뒤까지 나온 기사를 모아 보도자료와 맞춰 보고, "
+              "홍보실이 확인한 기사만 셉니다. 실제 보도는 이보다 많을 수 있습니다. "
+              "네이버 뉴스에 나오지 않는 매체(지면 전용 등)는 들어가지 않습니다.")
 SORTS = {"latest": "최신순", "media": "보도 매체 많은 순", "articles": "기사 많은 순"}
 
 
@@ -24,7 +28,7 @@ def _norm(s: str) -> str:
 def haystack(r: dict[str, Any]) -> str:
     """검색 대상: 제목·부제·요약·본문·연구자(이름·소속)·매체명·기사 제목."""
     parts = [r["title"], *r["subtitles"], r["summary"], *(b["t"] for b in r["body"]),
-             *(f'{p["name"]} {p["dept"]}' for p in r["researchers"]),
+             *(f'{p["name"]} {p["dept"]}' for p in [*r["researchers"], *r.get("contacts", [])]),
              *(a["media"] for a in r["articles"]), *(a["title"] for a in r["articles"])]
     return _norm(" ".join(parts))
 

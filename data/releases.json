@@ -274,7 +274,8 @@
      "date": "2026-12-07",
      "url": "https://www.ytn.co.kr/_ln/0134_202612071547308023"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14444",
@@ -458,7 +459,8 @@
      "date": "2026-11-27",
      "url": "https://www.dongascience.com/news/view/81063"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14443",
@@ -597,7 +599,8 @@
      "date": "2026-11-26",
      "url": "http://www.amnews.co.kr/news/articleView.html?idxno=75857"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14433",
@@ -797,7 +800,8 @@
      "date": "2026-11-10",
      "url": "https://www.mtnews.net/news/articleView.html?idxno=26492"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14427",
@@ -946,7 +950,8 @@
      "date": "2026-11-06",
      "url": "http://www.snmnews.com/news/articleView.html?idxno=577020"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14424",
@@ -1126,7 +1131,8 @@
      "date": "2026-11-02",
      "url": "http://www.snmnews.com/news/articleView.html?idxno=576747"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14426",
@@ -1276,7 +1282,8 @@
      "date": "2026-10-19",
      "url": "https://zdnet.co.kr/view/?no=20261019180844"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14413",
@@ -1387,7 +1394,8 @@
      "date": "2026-10-16",
      "url": "https://www.dongascience.com/news/view/80399"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14409",
@@ -1576,7 +1584,8 @@
      "date": "2026-10-30",
      "url": "https://www.tjb.co.kr/news05/bodo/view/id/105502"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14405",
@@ -1735,7 +1744,8 @@
      "date": "2026-09-29",
      "url": "http://www.snmnews.com/news/articleView.html?idxno=575278"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14397",
@@ -1853,7 +1863,8 @@
      "date": "2026-09-15",
      "url": "https://www.dongascience.com/news/view/79923"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14394",
@@ -2029,7 +2040,8 @@
      "date": "2026-09-29",
      "url": "http://robotzine.co.kr/entry/279179"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14390",
@@ -2198,7 +2210,8 @@
      "date": "2026-08-27",
      "url": "https://www.dongascience.com/news/view/79625"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14364",
@@ -2368,7 +2381,8 @@
      "date": "2026-06-30",
      "url": "https://www.newsis.com/view/NISX20260630_0003690054"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14359",
@@ -2555,7 +2569,8 @@
      "date": "2026-06-18",
      "url": "http://www.snmnews.com/news/articleView.html?idxno=570949"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "9202605261",
@@ -2652,13 +2667,7 @@
      "t": "이번 행사는 과학기술정보통신부, 국가과학기술연구회, 한국관광공사, 인천관광공사가 후원을 맡았다."
     }
    ],
-   "researchers": [
-    {
-     "name": "배건열",
-     "dept": "글로벌전략실",
-     "role": "실장"
-    }
-   ],
+   "researchers": [],
    "images": [
     {
      "src": "app/static/img/9202605261_1.jpg",
@@ -2689,6 +2698,13 @@
      "title": "생기원, '제1회 밸류팩처링 국제학술대회' 개최",
      "date": "2026-05-28",
      "url": "http://www.snmnews.com/news/articleView.html?idxno=569989"
+    }
+   ],
+   "contacts": [
+    {
+     "name": "배건열",
+     "dept": "글로벌전략실",
+     "role": "실장"
     }
    ]
   },
@@ -2898,7 +2914,8 @@
      "date": "2026-04-16",
      "url": "http://www.snmnews.com/news/articleView.html?idxno=568135"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14307",
@@ -3035,7 +3052,8 @@
      "date": "2026-04-01",
      "url": "http://www.4th.kr/news/articleView.html?idxno=2109853"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "9202603161",
@@ -3247,7 +3265,8 @@
      "date": "2026-04-13",
      "url": "https://www.dongascience.com/news/view/77264"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "9202603051",
@@ -3343,16 +3362,6 @@
    "researchers": [
     {
      "name": "신명철",
-     "dept": "저탄소배출제어연구부문",
-     "role": "수석연구원"
-    },
-    {
-     "name": "정수화",
-     "dept": "저탄소배출제어연구부문",
-     "role": "수석연구원"
-    },
-    {
-     "name": "황기섭",
      "dept": "저탄소배출제어연구부문",
      "role": "수석연구원"
     }
@@ -3493,6 +3502,18 @@
      "title": "[과학 이야기] 폐플라스틱서 윤활유 원료 얻는다",
      "date": "2026-03-05",
      "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2261081"
+    }
+   ],
+   "contacts": [
+    {
+     "name": "정수화",
+     "dept": "저탄소배출제어연구부문",
+     "role": "수석연구원"
+    },
+    {
+     "name": "황기섭",
+     "dept": "저탄소배출제어연구부문",
+     "role": "수석연구원"
     }
    ]
   },
@@ -3670,7 +3691,8 @@
      "date": "2026-02-19",
      "url": "http://www.tjb.co.kr/sub0301/bodo/view/id/95364"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14254",
@@ -3855,7 +3877,8 @@
      "date": "2026-02-06",
      "url": "https://www.safetynews.co.kr/news/articleView.html?idxno=245847"
     }
-   ]
+   ],
+   "contacts": []
   },
   {
    "id": "14253",
@@ -4063,7 +4086,8 @@
      "date": "2026-01-23",
      "url": "http://www.snmnews.com/news/articleView.html?idxno=564267"
     }
-   ]
+   ],
+   "contacts": []
   }
  ]
 }

@@ -16,7 +16,7 @@ import outcomes as O
 import pandas as pd
 import streamlit as st
 import theme as T
-from store import OffStore, StoreError, open_store
+from store import UNAVAILABLE, OffStore, StoreError, open_store
 
 import data as D
 
@@ -24,6 +24,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("press-impact")
 KST = ZoneInfo("Asia/Seoul")
 SUBMIT_COOLDOWN_S = 20  # 같은 화면에서 연달아 보내기(두 번 클릭·장난) 막기
+ARTICLES_FIRST = 6  # 상세 화면에 먼저 펼쳐 두는 기사 카드 수 — 나머지는 '전체 보기'
 
 st.set_page_config(page_title="2026 보도자료 성과 · KITECH", page_icon="✦", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -73,7 +74,8 @@ def outcome_of(rid: str) -> O.ReleaseOutcome:
 
 
 def confirmed_count() -> int:
-    return sum(1 for r in RELEASES if outcome_of(r["id"]).stage not in ("", "none"))
+    """성과가 확인된 보도자료 = 연락 이상의 확인된 기록이 있는 보도자료(목록·분석 화면이 같은 숫자를 쓴다)."""
+    return O.funnel(SUMMARY, [r["id"] for r in RELEASES])["contact"]
 
 
 # ── 목록 ────────────────────────────────────────────────────────
@@ -121,20 +123,24 @@ def page_detail(rid: str) -> None:
         if r["images"]:
             raw("<div class='lbl' style='margin-top:24px'>사진</div>" + T.photos(r))
     with right:
-        raw("<div class='side'>" + T.people_panel(r) + T.source_button(r) +
+        raw("<div class='side'>" + T.people_panel(r) + T.record_link() + T.source_button(r) +
             (f"<div class='panel'><div class='lbl'>보도한 매체 {r['media_count']}곳</div>"
              f"{T.media_chips(D.media_groups(r['articles']))}"
              "<p style='margin:12px 0 0;font-size:13px;color:var(--mute)'>매체를 누르면 그 매체의 첫 기사로 이동합니다.</p></div>"
              if r["articles"] else "") + "</div>")
 
-    raw(T.section_head(f"보도 기사 {len(r['articles'])}건", "네이버 뉴스에서 찾아 자동 대조한 뒤 확정한 기사만 셉니다(하한값)."))
+    raw(T.section_head(f"보도 기사 {len(r['articles'])}건", "홍보실이 확인한 기사만 셉니다. 실제 보도는 이보다 많을 수 있습니다."))
     if not r["articles"]:
-        raw(T.empty("아직 확정된 기사가 없습니다",
-                    "배포 직후이거나 사람이 확인해야 하는 기사만 남아 있을 수 있습니다. 매주 월요일에 다시 집계합니다."))
+        raw(T.empty("아직 확인된 기사가 없습니다",
+                    "배포 직후이거나 홍보실이 확인 중인 기사만 있을 수 있습니다. 매주 월요일에 다시 집계합니다."))
     else:
         t1, t2 = st.tabs(["기사 카드", "표로 보기"])
         with t1:
-            raw(T.article_cards(r["articles"]))
+            arts = r["articles"]
+            raw(T.article_cards(arts[:ARTICLES_FIRST]))
+            if len(arts) > ARTICLES_FIRST:  # 기사가 많아도 성과 기록까지 스크롤이 길어지지 않게
+                with st.expander(f"기사 {len(arts) - ARTICLES_FIRST}건 더 — 전체 보기"):
+                    raw(T.article_cards(arts[ARTICLES_FIRST:]))
         with t2:
             df = pd.DataFrame(r["articles"]).rename(columns={"date": "날짜", "media": "매체", "grade": "등급", "title": "기사 제목", "url": "링크"})
             st.dataframe(df[["날짜", "매체", "등급", "기사 제목", "링크"]], hide_index=True, width="stretch",
@@ -142,9 +148,10 @@ def page_detail(rid: str) -> None:
                                         "기사 제목": st.column_config.TextColumn(width="large")})
     if r["pending"]:
         st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
-        st.caption(f"사람 확인을 기다리는 기사 {r['pending']}건은 위 숫자에 넣지 않았습니다.")
+        st.caption(f"홍보실이 확인 중인 기사 {r['pending']}건은 아직 위 숫자에 넣지 않았습니다.")
 
     st.markdown("<div style='height:32px'></div>", unsafe_allow_html=True)
+    raw(T.anchor("record"))
     raw(T.section_head("보도 이후 성과 기록", "이 보도가 실제로 어떤 연결을 만들었는지 남겨 주세요. 연락이 없었다면 15초면 끝납니다."))
     raw(T.outcome_summary(oc.stage, oc.confirmed, oc.pending))
     outcome_form(r)
@@ -157,9 +164,9 @@ def outcome_form(r: dict) -> None:
     if msg := st.session_state.pop(f"ok_{rid}", ""):
         raw(T.notice("ok", msg))
     if STORE.kind == "off":
-        raw(T.notice("info", STORE_ERR or "성과 입력 저장소가 아직 연결되지 않아 지금은 기록을 받을 수 없습니다. 열람은 그대로 됩니다."))
+        raw(T.notice("info", STORE_ERR or f"{UNAVAILABLE} 보도자료 열람은 그대로 됩니다."))
     elif STORE.kind == "local":
-        raw(T.notice("info", "개발 모드 — 기록은 이 PC의 data/outcomes_local.csv에만 저장됩니다."))
+        raw(T.notice("info", "개발 모드 — 기록은 이 PC에만 저장됩니다."))
 
     released = date.fromisoformat(r["date"])
     today = datetime.now(KST).date()
@@ -214,7 +221,7 @@ def outcome_form(r: dict) -> None:
         return
     last = st.session_state.get("last_submit", 0.0)
     if time.time() - last < SUBMIT_COOLDOWN_S:
-        raw(T.notice("err", "방금 보내셨어요. 잠시 뒤 다시 시도해 주세요."))
+        raw(T.notice("err", "방금 보내셨습니다. 잠시 뒤 다시 보내 주세요."))
         return
     try:
         s = O.Submission(
@@ -250,33 +257,40 @@ def page_impact() -> None:
     raw(T.nav("impact"))
     ids = [r["id"] for r in RELEASES]
     fun = O.funnel(SUMMARY, ids)
-    answered = len(ids) - fun["unanswered"]
+    answered = fun["answered"]
     pend = sum(outcome_of(i).pending for i in ids)
     total = len(ids)
     raw("<section class='hero' style='padding:44px 44px 32px'><div class='glow' style='opacity:.55'></div><div class='grain'></div>"
         "<span class='eyebrow'><b></b>보도자료 단위 · 확인된 기록만</span>"
         "<h1 style='margin-top:20px'>보도는 어디까지 이어졌나</h1>"
-        "<p class='lede'>연구자가 남긴 기록을 전략홍보실이 확인한 것만 셉니다. 한 보도자료에 기록이 여럿이면 "
-        "가장 멀리 간 단계 하나로 셉니다. 기록이 없는 보도자료는 ‘연락 없음’이 아니라 ‘미응답’입니다.</p>"
+        "<p class='lede'>연구자가 남긴 기록을 전략홍보실이 확인한 것만 셉니다. 연락·미팅은 이어지는 단계로, "
+        "후속 과제·기술이전·창업은 서로 다른 갈래로 따로 셉니다. 기록이 없는 보도자료는 ‘연락 없음’이 아니라 ‘미응답’입니다.</p>"
         "<div class='kpis'>"
-        f"<div class='kpi'><div class='v mono'>{answered}<small>/ {total}</small></div><div class='k'>기록이 확인된 보도자료</div></div>"
-        f"<div class='kpi hl'><div class='v mono'>{fun['transfer']}<small>건</small></div><div class='k'>기술이전까지 간 보도자료</div></div>"
-        f"<div class='kpi'><div class='v mono'>{fun['project']}<small>건</small></div><div class='k'>후속 과제 이상</div></div>"
-        f"<div class='kpi'><div class='v mono'>{pend}<small>건</small></div><div class='k'>확인을 기다리는 기록</div></div>"
-        "</div></section>")
+        + T.kpi(fun["contact"], "건", "성과가 확인된 보도자료", total=total)
+        + T.kpi(fun["transfer"], "건", "기술이전으로 이어진 보도자료", highlight=True)
+        + T.kpi(fun["project"], "건", "후속 과제로 이어진 보도자료")
+        + T.kpi(pend, "건", "확인을 기다리는 기록")
+        + "</div></section>")
     if SUMMARY_ERR:
         raw(T.notice("err", f"{SUMMARY_ERR} 잠시 뒤 새로고침해 주세요."))
 
-    raw(T.section_head("단계별 보도자료 수", f"각 단계 ‘이상’까지 간 보도자료 수 · 막대는 2026년 보도자료 {total}건 대비"))
-    rows = [(O.STAGES[c], T.STAGE_COLORS[c], fun[c], total) for c in ("contact", "meeting", "project", "startup", "transfer")]
+    raw(T.section_head("단계별 보도자료 수", f"2026년 보도자료 {total}건 기준 · 연락·미팅은 누적, 그 뒤 세 갈래는 따로"))
     if answered == 0:
         raw(T.empty("아직 확인된 성과 기록이 없습니다",
-                    "연구자가 보도자료 상세 화면 맨 아래에서 기록하고, 전략홍보실이 시트에서 확인(O)하면 여기에 모입니다."))
-        raw(T.stage_legend())
+                    "연구자가 보도자료 상세 화면에서 성과를 기록하고, 전략홍보실이 확인하면 여기에 모입니다.",
+                    T.stage_legend()))
     else:
-        raw("<div class='panel' style='padding:24px'>" + T.funnel_rows(rows) +
-            f"<p style='margin:16px 0 0;color:var(--mute);font-size:13px'>미응답 {fun['unanswered']}건 · 창업은 과제와 별개 경로라 "
-            "‘창업 이상’은 창업·기술이전 기록만 셉니다.</p></div>")
+        cumulative = [("연락 있음", T.STAGE_COLORS["contact"], fun["contact"], total),
+                      ("미팅 이상", T.STAGE_COLORS["meeting"], fun["meeting"], total)]
+        branches = [(O.STAGES[c], T.STAGE_COLORS[c], fun[c], total) for c in O.BRANCHES]
+        raw("<div class='panel' style='padding:24px'>"
+            "<div class='fgroup'><h3>연락에서 미팅까지</h3><p>미팅까지 간 보도자료는 ‘연락 있음’에도 함께 셉니다.</p>"
+            + T.funnel_rows(cumulative) + "</div>"
+            "<div class='fgroup'><h3>미팅 뒤 이어진 갈래</h3><p>후속 과제·기술이전·창업은 서로를 포함하지 않습니다. "
+            "확인된 기록이 여럿이면 한 보도자료가 여러 갈래에 들 수 있습니다.</p>"
+            + T.branch_tiles(branches) + "</div>"
+            f"<p style='margin:24px 0 0;color:var(--mute);font-size:13px'>연락 없음 {fun['no_contact']}건 · "
+            f"미응답 {fun['unanswered']}건 — 미응답은 연락이 없었다는 뜻이 아닙니다.</p></div>")
 
     st.markdown("<div style='height:32px'></div>", unsafe_allow_html=True)
     raw(T.section_head("보도자료별 성과", "보도 규모와 성과 단계를 나란히 — 매체가 많았던 보도가 실제 성과로도 이어졌는지 봅니다."))
@@ -294,8 +308,8 @@ def page_impact() -> None:
                                       성과_기록=("성과 단계", lambda s: int((s != "미응답").sum()))).reset_index()
     with st.expander("보도 유형별로 보기"):
         st.dataframe(by_type.rename(columns={"매체_중앙값": "매체 수 중앙값", "성과_기록": "성과 기록 확인"}), hide_index=True, width="stretch")
-    store_label = {"sheet": "구글 시트 연결됨", "local": "개발 모드(로컬 파일)", "off": "미연결"}[STORE.kind]
-    st.caption(f"성과 저장소: {store_label}")
+    if STORE.kind == "local":  # 개발 모드에서만 — 평소 화면에는 저장소 이야기를 내지 않는다
+        st.caption("개발 모드 — 성과 기록은 이 PC에만 저장됩니다.")
 
 
 # ── 라우팅 ──────────────────────────────────────────────────────
@@ -306,4 +320,4 @@ elif qp.get("view") == "impact":
     page_impact()
 else:
     page_list()
-raw(T.footer(payload["basis"], payload.get("count_rule", "")))
+raw(T.footer(payload["basis"], D.COUNT_RULE))

@@ -23,6 +23,7 @@ from outcomes import SHEET_HEADER
 log = logging.getLogger("press-impact.store")
 LOCAL_CSV = Path(__file__).resolve().parents[1] / "data" / "outcomes_local.csv"
 WORKSHEET = "응답"
+UNAVAILABLE = "지금은 기록을 받을 수 없습니다. 전략홍보실에 알려 주세요."  # 화면 문구 — 원인(시트·권한)은 로그로만
 
 
 class StoreError(RuntimeError):
@@ -41,7 +42,7 @@ class OffStore:
     kind = "off"
 
     def append(self, row: list[str]) -> None:
-        raise StoreError("지금은 성과 입력을 받을 수 없어요. 전략홍보실에 알려 주세요.")
+        raise StoreError(UNAVAILABLE)
 
     def rows(self) -> list[dict[str, Any]]:
         return []
@@ -85,13 +86,14 @@ class SheetStore:
                 self.ws = book.add_worksheet(WORKSHEET, rows=1000, cols=len(SHEET_HEADER))
             if self.ws.row_values(1) != SHEET_HEADER:
                 if any(self.ws.row_values(1)):
-                    raise StoreError("응답 시트의 머리글이 앱과 달라요. 전략홍보실에 알려 주세요.")
+                    log.error("응답 시트 머리글이 SHEET_HEADER와 다름: %s", self.ws.row_values(1))
+                    raise StoreError(UNAVAILABLE)
                 self.ws.update([SHEET_HEADER], "A1")
         except StoreError:
             raise
         except Exception as e:  # 인증·권한·네트워크 — 원문은 로그로만
             log.exception("시트 연결 실패")
-            raise StoreError("성과 저장소(구글 시트)에 연결하지 못했어요.") from e
+            raise StoreError(UNAVAILABLE) from e
 
     def append(self, row: list[str]) -> None:
         try:
@@ -99,14 +101,14 @@ class SheetStore:
             self.ws.append_row(row, value_input_option="RAW", table_range="A1")
         except Exception as e:
             log.exception("시트 쓰기 실패")
-            raise StoreError("저장하지 못했어요. 잠시 뒤 다시 보내 주세요.") from e
+            raise StoreError("저장하지 못했습니다. 잠시 뒤 다시 보내 주세요.") from e
 
     def rows(self) -> list[dict[str, Any]]:
         try:
             return self.ws.get_all_records(expected_headers=SHEET_HEADER, numericise_ignore=["all"])
         except Exception:
             log.exception("시트 읽기 실패")
-            raise StoreError("기록된 성과를 불러오지 못했어요.") from None
+            raise StoreError("기록된 성과를 불러오지 못했습니다.") from None
 
 
 def open_store(secrets: Mapping[str, Any]) -> Store:

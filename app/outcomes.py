@@ -120,9 +120,9 @@ def validate(sub: Submission, released: date, today: date) -> Submission:
     if not sub.used:
         raise InvalidSubmission("기사 활용 여부를 하나 이상 골라 주세요.")
     if "none" in sub.used and len(sub.used) > 1:
-        raise InvalidSubmission("'활용한 적 없음'은 다른 활용과 함께 고를 수 없어요.")
+        raise InvalidSubmission("'활용한 적 없음'은 다른 활용과 함께 고를 수 없습니다.")
     if not set(sub.used) <= USED.keys():
-        raise InvalidSubmission("알 수 없는 선택지가 있어요.")
+        raise InvalidSubmission("알 수 없는 선택지가 있습니다.")
     if not sub.contacted:
         return Submission(sub.release_id, sub.release_title, name, sub.used, False, stage="none")
     need = [(sub.from_, "연락 주체"), (sub.count, "연락 온 곳 수"), (sub.first, "첫 연락 시기"),
@@ -131,9 +131,9 @@ def validate(sub: Submission, released: date, today: date) -> Submission:
         if not v:
             raise InvalidSubmission(f"{label}을(를) 골라 주세요.")
     if not (set(sub.from_) <= FROM.keys() and sub.count in COUNT and sub.origin in ORIGIN and sub.stage in STAGE_CHOICES):
-        raise InvalidSubmission("알 수 없는 선택지가 있어요.")
+        raise InvalidSubmission("알 수 없는 선택지가 있습니다.")
     if sub.first not in first_options(released, today):
-        raise InvalidSubmission("배포일로 보아 고를 수 없는 첫 연락 시기예요.")
+        raise InvalidSubmission("배포일로 보아 고를 수 없는 첫 연락 시기입니다.")
     detail = {"project": [(sub.project_name, "과제명"), (sub.project_status, "과제 상태"), (sub.impact, "보도 영향")],
               "transfer": [(sub.company, "기업명"), (sub.transfer_status, "기술이전 상태"), (sub.amount, "금액 구간"),
                            (sub.impact, "보도 영향")],
@@ -199,17 +199,37 @@ def summarize(rows: Iterable[Mapping[str, object]]) -> dict[str, ReleaseOutcome]
     return out
 
 
+# 연락 → 미팅은 한 줄로 이어지는 누적 단계다(미팅까지 갔다면 연락은 있었다).
+# 후속 과제·기술이전·창업은 미팅 뒤에 갈라지는 서로 다른 갈래 — 기술이전이 창업이나 과제를 '넘어선' 것이 아니다.
+# 그래서 셋은 누적하지 않고 갈래마다 따로 센다(한 보도자료에 확인된 기록이 여럿이면 여러 갈래에 들 수 있다).
+BEYOND_CONTACT = frozenset({"contact", "meeting", "project", "transfer", "startup"})
+BEYOND_MEETING = frozenset({"meeting", "project", "transfer", "startup"})
+BRANCHES = ("project", "transfer", "startup")
+
+
 def funnel(summary: Mapping[str, ReleaseOutcome], release_ids: Iterable[str]) -> dict[str, int]:
-    """보도자료 단위 깔때기: 각 단계 '이상'까지 간 보도자료 수 + 응답 없음. 미응답 ≠ 연락 없음."""
-    ids = list(release_ids)
-    out = {code: 0 for code in STAGES}
-    out["unanswered"] = 0
-    for rid in ids:
+    """보도자료 단위 집계.
+
+    answered    확인된 기록이 있는 보도자료 / unanswered 확인된 기록이 없는 보도자료(미응답 ≠ 연락 없음)
+    no_contact  확인된 기록이 '연락 없음'뿐인 보도자료
+    contact     연락이 있었던 보도자료(연락 이상, 누적) / meeting 미팅 이상(누적)
+    project·transfer·startup  갈래별 — 그 단계의 확인된 기록이 있는 보도자료. 서로 겹칠 수 있고 서로를 포함하지 않는다.
+    """
+    out = dict.fromkeys(("answered", "unanswered", "no_contact", "contact", "meeting", *BRANCHES), 0)
+    for rid in release_ids:
         s = summary.get(rid)
         if not s or not s.stage:
             out["unanswered"] += 1
             continue
-        for code in STAGES:
-            if STAGE_RANK[s.stage] >= STAGE_RANK[code]:
-                out[code] += 1
+        out["answered"] += 1
+        got = set(s.stages)
+        if got & BEYOND_CONTACT:
+            out["contact"] += 1
+        else:
+            out["no_contact"] += 1
+        if got & BEYOND_MEETING:
+            out["meeting"] += 1
+        for b in BRANCHES:
+            if b in got:
+                out[b] += 1
     return out

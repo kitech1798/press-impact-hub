@@ -11,6 +11,7 @@
 
     python scripts/build_data.py            # 홈페이지 페이지는 cache/에 저장해 다시 받지 않음
     python scripts/build_data.py --refresh  # 홈페이지 다시 받기
+    python scripts/build_data.py --roster-only  # 연구자.csv만 고쳤을 때 — 연구자·문의 담당만 다시 붙인다
 """
 from __future__ import annotations
 
@@ -90,6 +91,7 @@ class Release:
     first_article: str
     on_homepage: bool
     articles: list[Article] = field(default_factory=list)
+    contacts: list[dict[str, str]] = field(default_factory=list)  # 문의·담당(연구자 아님)
 
 
 # ---------- 본문 정리 (순수 함수) ----------
@@ -160,17 +162,39 @@ def extract_researchers(text: str) -> list[dict[str, str]]:
     return list(seen.values())
 
 
-def load_roster(path: Path) -> dict[str, list[dict[str, str]]]:
-    out: dict[str, list[dict[str, str]]] = {}
+def is_contact_only(basis: str) -> bool:
+    """근거가 'HWP 관련문의'뿐이면 문의·담당자다 — 본문에 연구를 이끈 사람으로 나오지 않았다.
+
+    '관련문의'는 보도자료 끝의 연락 창구(행사 담당·공동 문의처)여서 연구자와 섞으면
+    행사 보도자료에 '연구자'가 생기고, 연구 보도자료에선 문의처가 연구책임자처럼 보인다.
+    근거에 '본문'이 함께 있으면(예: 'HWP 관련문의·본문') 연구자로 둔다.
+    """
+    b = (basis or "").strip()
+    return "관련문의" in b and "본문" not in b
+
+
+def load_roster(path: Path) -> dict[str, dict[str, list[dict[str, str]]]]:
+    """data/연구자.csv(확인=O 행만) → {release_id: {"researchers": [...], "contacts": [...]}}."""
+    out: dict[str, dict[str, list[dict[str, str]]]] = {}
     if not path.exists():
         return out
     with path.open(encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
             if (r.get("확인") or "").strip().upper() != "O":
                 continue
-            out.setdefault(r["release_id"].strip(), []).append(
-                {"name": r["이름"].strip(), "dept": r["소속"].strip(), "role": r["직함"].strip()})
+            slot = out.setdefault(r["release_id"].strip(), {"researchers": [], "contacts": []})
+            kind = "contacts" if is_contact_only(r.get("근거") or "") else "researchers"
+            slot[kind].append({"name": r["이름"].strip(), "dept": r["소속"].strip(), "role": r["직함"].strip()})
     return out
+
+
+def apply_roster(releases: list[dict], roster: dict[str, dict[str, list[dict[str, str]]]]) -> list[dict]:
+    """이미 만든 releases.json에 연구자·문의 담당만 다시 붙인다(연구자.csv만 고쳤을 때 — 기사·사진은 그대로)."""
+    for r in releases:
+        slot = roster.get(str(r["id"]), {})
+        r["researchers"] = slot.get("researchers", [])
+        r["contacts"] = slot.get("contacts", [])
+    return releases
 
 
 # ---------- 원천 읽기 ----------
@@ -281,11 +305,12 @@ def build(refresh: bool = False) -> tuple[list[Release], list[dict[str, str]]]:
         out.append(Release(
             id=str(rid), date=p["배포일"], title=r["title"], subtitles=subs,
             summary=(blocks[0]["t"] if blocks else (r["lead"] or ""))[:220],
-            body=blocks, researchers=roster.get(str(rid), []), images=images, link=p["링크"],
+            body=blocks, researchers=roster.get(str(rid), {}).get("researchers", []), images=images, link=p["링크"],
             type=p.get("보도유형") or PENDING, research_field=p.get("연구분야") or PENDING,
             media_count=int(p["매체 수"] or 0), article_count=int(p["기사 수"] or 0),
             pending=int(p["검토대기 기사"] or 0), status=p["집계 상태"], first_article=p["첫 기사일"],
             on_homepage=on_home, articles=db_articles(conn, rid),
+            contacts=roster.get(str(rid), {}).get("contacts", []),
         ))
     out.sort(key=lambda x: x.date, reverse=True)
     return out, proposals
@@ -303,7 +328,15 @@ def write_roster_proposal(proposals: list[dict[str, str]]) -> Path:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--roster-only", action="store_true", help="연구자.csv만 다시 반영(기사·사진·본문은 그대로)")
     a = ap.parse_args()
+    if a.roster_only:
+        payload = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        apply_roster(payload["releases"], load_roster(ROSTER_CSV))
+        OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+        n = sum(len(r["contacts"]) for r in payload["releases"])
+        print(f"✓ {OUT_JSON.name}: 연구자·문의 담당 다시 반영 (문의·담당 {n}명은 연구자와 따로)")
+        return
     rels, proposals = build(a.refresh)
     meta = json.loads((PERF_CSV.parent / "보도성과_meta.json").read_text(encoding="utf-8"))
     payload = {"basis": meta.get("기준일", ""), "built": date.today().isoformat(), "count_rule": meta.get("집계 기준", ""),

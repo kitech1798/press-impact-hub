@@ -74,11 +74,37 @@ def test_summary_never_carries_private_detail() -> None:
     assert "비밀" not in text and "gte100m" not in text and "홍길동" not in text
 
 
-def test_funnel_counts_at_least_and_separates_unanswered() -> None:
+def test_funnel_separates_unanswered_from_no_contact() -> None:
     s = O.summarize(rows(("a", "transfer", "O"), ("b", "meeting", "O"), ("c", "none", "O"), ("d", "project", "")))
     f = O.funnel(s, ["a", "b", "c", "d", "e"])
-    assert f["contact"] == 2 and f["meeting"] == 2 and f["project"] == 1 and f["transfer"] == 1
-    assert f["none"] == 3 and f["unanswered"] == 2  # d는 확인 전, e는 기록 없음 — 둘 다 '연락 없음'이 아니다
+    assert f["answered"] == 3 and f["no_contact"] == 1
+    assert f["unanswered"] == 2  # d는 확인 전, e는 기록 없음 — 둘 다 '연락 없음'이 아니다
+
+
+def test_funnel_contact_and_meeting_are_cumulative() -> None:
+    """연락 → 미팅만 누적: 미팅·과제·기술이전·창업까지 간 보도자료는 '연락 있음'과 '미팅 이상'에 모두 든다."""
+    s = O.summarize(rows(("a", "contact", "O"), ("b", "meeting", "O"), ("c", "project", "O"),
+                         ("d", "transfer", "O"), ("e", "startup", "O")))
+    f = O.funnel(s, list("abcde"))
+    assert f["contact"] == 5 and f["meeting"] == 4
+
+
+def test_funnel_branches_are_not_nested() -> None:
+    """기술이전은 '창업 이상'·'후속 과제 이상'에 들지 않는다. 창업도 후속 과제에 들지 않는다."""
+    s = O.summarize(rows(("t", "transfer", "O"), ("s", "startup", "O"), ("p", "project", "O")))
+    f = O.funnel(s, ["t", "s", "p"])
+    assert (f["transfer"], f["startup"], f["project"]) == (1, 1, 1)
+    only_transfer = O.funnel(O.summarize(rows(("t", "transfer", "O"))), ["t"])
+    assert only_transfer["startup"] == 0 and only_transfer["project"] == 0 and only_transfer["meeting"] == 1
+    only_startup = O.funnel(O.summarize(rows(("s", "startup", "O"))), ["s"])
+    assert only_startup["project"] == 0 and only_startup["transfer"] == 0
+
+
+def test_funnel_one_release_can_sit_in_several_branches() -> None:
+    """확인된 기록이 둘(과제·기술이전)이면 두 갈래 모두에 센다. 확인 전 기록은 갈래에 넣지 않는다."""
+    s = O.summarize(rows(("a", "project", "O"), ("a", "transfer", "O"), ("a", "startup", "")))
+    f = O.funnel(s, ["a"])
+    assert (f["project"], f["transfer"], f["startup"]) == (1, 1, 0) and f["contact"] == 1
 
 
 def test_stage_rank_order_is_contract() -> None:

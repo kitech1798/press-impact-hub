@@ -73,7 +73,7 @@ html,body,.stApp{background:var(--bg) !important;color:var(--ink);word-break:kee
 .block-container{max-width:1280px;padding:0 24px 96px !important;}
 @media(max-width:640px){.block-container{padding:0 16px 72px !important;}}
 /* Streamlit 마크다운의 링크 색·밑줄이 부품을 덮지 않게 — 부품 링크는 전부 자기 색을 쓴다 */
-.stApp .nav a,.stApp a.pc,.stApp a.back,.stApp a.btn-out,.stApp a.mchip,.stApp a.art,.stApp a.brand{color:inherit !important;text-decoration:none !important;}
+.stApp .nav a,.stApp a.pc,.stApp a.back,.stApp a.btn-out,.stApp a.mchip,.stApp a.art,.stApp a.brand,.stApp a.rec-link{color:inherit !important;text-decoration:none !important;}
 .stApp .navl a[aria-current="page"]{color:#0B0C12 !important;}
 .stApp .art .go{color:var(--accent) !important;}
 [data-testid="stMainBlockContainer"]{padding-top:12px !important;}
@@ -88,7 +88,7 @@ padding:16px 0;margin:0 0 8px;background:linear-gradient(var(--bg) 60%,transpare
 box-shadow:0 0 18px rgba(157,92,255,.55);}
 .brand small{color:var(--mute);font-weight:500;font-size:var(--t5);}
 .navl{display:flex;gap:4px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(14px);}
-.navl a{min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;color:var(--ink2);font-weight:600;font-size:15px;
+.navl a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;color:var(--ink2);font-weight:600;font-size:15px;
 transition:background .18s var(--ease),color .18s var(--ease);}
 .navl a:hover{color:var(--ink);background:rgba(255,255,255,.05);}
 .navl a[aria-current="page"]{background:var(--ink);color:#0B0C12;}
@@ -119,6 +119,7 @@ background:linear-gradient(180deg,#FFFFFF 10%,rgba(255,255,255,.55) 62%,rgba(255
 .kpi .k{margin-top:10px;font-size:14px;color:var(--mute);font-weight:500;}
 .kpi.hl{border-color:rgba(251,191,36,.35);background:linear-gradient(160deg,rgba(251,191,36,.12),rgba(8,9,16,.55) 55%);}
 .kpi.hl .v{color:#FCD34D;}
+.kpi .inv{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink2);}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.hero{padding:40px 24px 28px;}}
 
 /* ── 섹션 머리 ── */
@@ -140,7 +141,7 @@ div[data-testid="stTextInput"] div[data-baseweb="input"]{border:1px solid var(--
 div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within{border-color:var(--accent) !important;box-shadow:0 0 0 4px rgba(167,139,250,.18);}
 div[data-testid="stTextInput"] label p,div[data-testid="stSelectbox"] label p,div[data-testid="stPills"] label p{color:var(--mute) !important;font-size:14px !important;}
 div[data-baseweb="select"]>div{background:var(--s1) !important;border:1px solid var(--line2) !important;border-radius:16px !important;min-height:56px;align-items:center;}
-button[data-testid^="stBaseButton-pills"]{min-height:40px;border-radius:999px !important;border:1px solid var(--line2) !important;background:transparent !important;
+button[data-testid^="stBaseButton-pills"]{min-height:44px;border-radius:999px !important;border:1px solid var(--line2) !important;background:transparent !important;
 color:var(--ink2) !important;padding:0 16px !important;transition:all .18s var(--ease);}
 button[data-testid^="stBaseButton-pills"]:hover{border-color:var(--ink2) !important;color:var(--ink) !important;}
 button[data-testid="stBaseButton-pillsActive"]{background:var(--ink) !important;color:#0B0C12 !important;border-color:var(--ink) !important;}
@@ -150,7 +151,7 @@ font-size:16px !important;background:linear-gradient(120deg,var(--a1),var(--a2) 
 box-shadow:0 10px 30px -10px rgba(157,92,255,.7);transition:transform .16s var(--ease),box-shadow .16s var(--ease);}
 button[data-testid="stBaseButton-primary"]:hover,button[data-testid="stBaseButton-primaryFormSubmit"]:hover{transform:translateY(-1px);box-shadow:0 14px 34px -10px rgba(157,92,255,.85);}
 button[data-testid="stBaseButton-secondary"]{min-height:44px;border-radius:12px !important;border:1px solid var(--line2) !important;background:transparent !important;}
-div[data-testid="stRadio"] label,div[data-testid="stCheckbox"] label{min-height:36px;}
+div[data-testid="stRadio"] label,div[data-testid="stCheckbox"] label{min-height:44px;align-items:center;}
 div[data-testid="stExpander"] details{border:1px solid var(--line) !important;border-radius:var(--r) !important;background:var(--s1);}
 div[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;}
 div[data-baseweb="tab-list"]{gap:4px;border-bottom:1px solid var(--line);}
@@ -199,7 +200,7 @@ background:radial-gradient(60% 80% at 80% 20%,rgba(157,92,255,.45),transparent 7
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink2);font-weight:600;font-size:15px;}
 .back:hover{color:var(--ink);}
 .dh{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line);margin:4px 0 32px;min-height:420px;display:flex;align-items:flex-end;isolation:isolate;}
-.dh .bgimg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;transform:scale(1.02);}
+.dh .bgimg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center 25%;transform:scale(1.02);}
 .dh::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,6,11,.15) 0%,rgba(5,6,11,.55) 45%,rgba(5,6,11,.96) 100%);}
 .dh .in{padding:40px 44px;width:100%;}
 .dh .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
@@ -265,6 +266,23 @@ radial-gradient(80% 140% at 100% 0%,rgba(251,191,36,.10),transparent 60%),var(--
 .notice.err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.4);}
 .notice.info{background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.3);}
 .funnel{display:flex;flex-direction:column;gap:10px;}
+.anchor{scroll-margin-top:96px;}
+.rec-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:700;font-size:15px;color:var(--ink);background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.38);transition:background .18s var(--ease);}
+.rec-link:hover{background:rgba(167,139,250,.18);}
+.plbl{font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 4px;padding-top:16px;border-top:1px solid var(--line);}
+.empty .steps{justify-content:center;margin:24px 0 0;}
+.empty .steps-cap{margin:24px 0 0;font-size:13px;font-weight:700;color:var(--mute);}
+.steps .to{background:none;border:0;padding:8px 0;color:var(--mute);}
+.fgroup+.fgroup{margin-top:24px;padding-top:24px;border-top:1px solid var(--line);}
+.fgroup h3{margin:0 0 4px;font-size:16px;font-weight:700;}
+.fgroup>p{margin:0 0 16px;color:var(--mute);font-size:14px;line-height:1.6;}
+.branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.branch{border:1px solid var(--line);border-radius:var(--r-s);background:rgba(255,255,255,.02);padding:16px;}
+.branch .n{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink2);}
+.branch .n i{width:8px;height:8px;border-radius:50%;}
+.branch .v{margin-top:8px;font-size:28px;font-weight:750;letter-spacing:-.02em;}
+.branch .v small{font-size:13px;font-weight:500;color:var(--mute);margin-left:6px;}
+@media(max-width:640px){.branches{grid-template-columns:1fr;}.branch{display:flex;align-items:center;justify-content:space-between;}.branch .v{margin:0;}}
 .fr{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:12px;}
 .fr .n{font-size:15px;font-weight:600;color:var(--ink2);}
 .fr .bar{height:36px;border-radius:10px;background:rgba(255,255,255,.04);overflow:hidden;}
@@ -331,9 +349,24 @@ def hero(t: Mapping[str, int], outcomes_n: int, basis: str) -> str:
         f"<div class='kpi'><div class='v mono'>{t['releases']}<small>건</small></div><div class='k'>2026년 보도자료</div></div>"
         f"<div class='kpi'><div class='v mono'>{t['articles']:,}<small>건</small></div><div class='k'>실린 기사</div></div>"
         f"<div class='kpi'><div class='v mono'>{t['media']}<small>곳</small></div><div class='k'>보도한 매체</div></div>"
-        f"<div class='kpi hl'><div class='v mono'>{outcomes_n}<small>건</small></div><div class='k'>확인된 보도 이후 성과</div></div>"
+        f"{outcome_kpi(outcomes_n)}"
         "</div></section>"
     )
+
+
+def kpi(value: int, unit: str, label: str, highlight: bool = False, total: int | None = None) -> str:
+    """큰 숫자 지표 한 칸. 강조(앰버)는 값이 0보다 클 때만 — 0에 강조색을 칠하지 않는다."""
+    tail = f"<small>/ {total}</small>" if total is not None else f"<small>{esc(unit)}</small>"
+    cls = "kpi hl" if highlight and value > 0 else "kpi"
+    return f"<div class='{cls}'><div class='v mono'>{value}{tail}</div><div class='k'>{esc(label)}</div></div>"
+
+
+def outcome_kpi(n: int) -> str:
+    """목록 히어로 4번째 지표. 0이면 강조 없이 기록을 권하는 한 줄."""
+    if n > 0:
+        return kpi(n, "건", "성과가 확인된 보도자료", highlight=True)
+    return ("<div class='kpi'><div class='v mono'>0<small>건</small></div><div class='k'>성과가 확인된 보도자료</div>"
+            "<p class='inv'>보도 이후 연락이 있었다면 보도자료 상세 화면에서 기록해 주세요.</p></div>")
 
 
 def _photo(r: Mapping[str, Any], big: bool = False) -> str:
@@ -372,9 +405,10 @@ def grid(cards: Iterable[str]) -> str:
     return "<div class='grid'>" + "".join(cards) + "</div>"
 
 
-def empty(title: str, hint: str) -> str:
+def empty(title: str, hint: str, extra: str = "") -> str:
+    """빈 상태 상자. extra(이미 안전한 HTML)는 상자 안 맨 아래에 붙는다."""
     return (f"<div class='empty' role='status'><div class='ic'>{_icon(ICON_SEARCH, 24)}</div><h3>{esc(title)}</h3>"
-            f"<p>{esc(hint)}</p></div>")
+            f"<p>{esc(hint)}</p>{extra}</div>")
 
 
 def section_head(title: str, sub: str = "", right: str = "") -> str:
@@ -399,13 +433,26 @@ def detail_header(r: Mapping[str, Any], stage: str = "", pending: int = 0) -> st
             f"{f'<ul class=subs>{subs}</ul>' if subs else ''}</div></header>")
 
 
+COUNT_WINDOW_NOTE = "배포 후 60일까지 집계"
+
+
+def count_status(status: str) -> tuple[str, str]:
+    """원천의 '집계 중 (D+22)'·'확정' → 열람자 말(값, 설명). 원천 값이 바뀌어도 화면 말은 여기서만 정한다."""
+    s = (status or "").strip()
+    if s.startswith("집계 중"):
+        return "집계 중", f"기사 집계 · {COUNT_WINDOW_NOTE}"
+    if s.startswith("확정"):
+        return "집계 끝", "기사 집계 · 배포 후 60일 기준"
+    return "—", "기사 집계"
+
+
 def stat_strip(r: Mapping[str, Any]) -> str:
-    status = str(r.get("status") or "")
+    value, note = count_status(str(r.get("status") or ""))
     first = fmt_date(r.get("first_article") or "") or "—"
     return (f"<div class='strip'><div><div class='v mono'>{r['media_count']}</div><div class='k'>보도한 매체</div></div>"
             f"<div><div class='v mono'>{r['article_count']}</div><div class='k'>실린 기사</div></div>"
             f"<div><div class='v sm mono'>{esc(first)}</div><div class='k'>첫 기사</div></div>"
-            f"<div><div class='v sm'>{esc(status.split(' (')[0] or '—')}</div><div class='k'>집계 상태</div></div></div>")
+            f"<div><div class='v sm'>{esc(value)}</div><div class='k'>{esc(note)}</div></div></div>")
 
 
 def prose(blocks: Iterable[Mapping[str, str]]) -> str:
@@ -424,16 +471,32 @@ def photos(r: Mapping[str, Any]) -> str:
     return f"<div class='photos'>{figs}</div>"
 
 
+def _person(p: Mapping[str, str]) -> str:
+    return (f"<div class='person'><div class='av'>{esc(p['name'][:1])}</div><div><b>{esc(p['name'])} "
+            f"<span style='display:inline;font-weight:500'>{esc(p['role'])}</span></b>"
+            f"<span>{esc(p['dept'])}</span></div></div>")
+
+
 def people_panel(r: Mapping[str, Any]) -> str:
+    """연구자와 문의·담당을 나눠 보인다. 문의·담당(보도자료의 관련문의 창구)은 연구자로 세지 않는다."""
     ps = r.get("researchers") or []
+    contacts = r.get("contacts") or []
     if not ps:
         body = ("<p style='margin:0;color:var(--mute);font-size:14px;line-height:1.7'>기관 소식·행사 보도자료라 "
                 "연구책임자를 따로 적지 않았습니다.</p>")
     else:
-        body = "".join(f"<div class='person'><div class='av'>{esc(p['name'][:1])}</div><div><b>{esc(p['name'])} "
-                       f"<span style='display:inline;font-weight:500'>{esc(p['role'])}</span></b>"
-                       f"<span>{esc(p['dept'])}</span></div></div>" for p in ps)
-    return f"<div class='panel'><div class='lbl'>연구자</div>{body}</div>"
+        body = "".join(_person(p) for p in ps)
+    extra = ("<div class='plbl'>문의·담당</div>" + "".join(_person(p) for p in contacts)) if contacts else ""
+    return f"<div class='panel'><div class='lbl'>연구자</div>{body}{extra}</div>"
+
+
+def record_link(anchor: str = "record") -> str:
+    """오른쪽 패널에서 맨 아래 성과 기록으로 바로 내려가는 버튼."""
+    return f"<a class='rec-link' href='#{esc(anchor)}' target='_self'>이 보도 이후 성과 기록하기 ↓</a>"
+
+
+def anchor(name: str) -> str:
+    return f"<div id='{esc(name)}' class='anchor'></div>"
 
 
 def source_button(r: Mapping[str, Any]) -> str:
@@ -467,19 +530,25 @@ def article_cards(arts: Iterable[Mapping[str, str]]) -> str:
 
 
 def stage_legend() -> str:
-    items = "".join(f"<li><i style='background:{STAGE_COLORS[c]}'></i>{esc(STAGES[c])}</li>" for c in STAGES if c != "none")
-    return f"<ul class='steps' aria-label='성과 단계'>{items}</ul>"
+    """성과 분석의 빈 상태 안에 넣는 한 줄 범례 — 연락 → 미팅까지 이어지고, 그 뒤 세 갈래로 나뉜다."""
+    def dot(c: str) -> str:
+        return f"<li><i style='background:{STAGE_COLORS[c]}'></i>{esc(STAGES[c])}</li>"
+    arrow = "<li class='to' aria-hidden='true'>→</li>"
+    items = dot("contact") + arrow + dot("meeting") + arrow + "".join(dot(c) for c in ("project", "transfer", "startup"))
+    return (f"<p class='steps-cap'>이런 단계로 모입니다</p><ul class='steps' aria-label='성과 단계: 연락, 미팅, "
+            f"그 뒤 후속 과제·기술이전·창업 갈래'>{items}</ul>")
 
 
 def outcome_summary(stage: str, confirmed: int, pending: int) -> str:
+    """상세 화면 성과 칸 머리. '확인한 기록만 공개' 안내는 여기 한 번만 둔다."""
     if confirmed:
         head = f"<div class='oc'>{stage_badge(stage)}<span style='color:var(--mute);font-size:14px'>확인된 기록 {confirmed}건 중 가장 멀리 간 단계</span></div>"
     else:
         head = "<p>아직 확인된 성과 기록이 없습니다. 이 보도 이후 연락·미팅·과제·기술이전·창업이 있었다면 아래에 남겨 주세요.</p>"
-    wait = (f"<p style='margin:10px 0 0'>{pending_badge(pending)} <span style='color:var(--mute);font-size:14px'>"
-            "전략홍보실이 확인하면 공개됩니다.</span></p>") if pending else ""
-    return (f"<div class='oc-hero'><h3>보도 이후 성과</h3>{head}{wait}"
-            "<p style='margin:14px 0 0;font-size:13px'>기업명·금액·과제명은 전략홍보실 내부 집계에만 쓰고 화면에 공개하지 않습니다.</p></div>")
+    wait = f"<p style='margin:10px 0 0'>{pending_badge(pending)}</p>" if pending else ""
+    return (f"<div class='oc-hero'>{head}{wait}"
+            "<p style='margin:14px 0 0;font-size:13px'>전략홍보실이 확인한 기록만 단계로 공개합니다. "
+            "기업명·금액·과제명은 공개하지 않습니다.</p></div>")
 
 
 def notice(kind: str, text: str) -> str:
@@ -497,6 +566,16 @@ def funnel_rows(rows: Iterable[tuple[str, str, int, int]]) -> str:
     return "<div class='funnel'>" + "".join(out) + "</div>"
 
 
+def branch_tiles(items: Iterable[tuple[str, str, int, int]]) -> str:
+    """(라벨, 색, 값, 전체) → 나란한 칸. 서로 포함하지 않는 갈래라 막대 깔때기로 줄 세우지 않는다."""
+    out = []
+    for label, color, v, total in items:
+        pct = (v / total * 100) if total else 0
+        out.append(f"<div class='branch'><div class='n'><i style='background:{color}'></i>{esc(label)}</div>"
+                   f"<div class='v mono'>{v}<small>건 · {pct:.0f}%</small></div></div>")
+    return "<div class='branches'>" + "".join(out) + "</div>"
+
+
 def footer(basis: str, rule: str) -> str:
     return (f"<footer class='foot'>{esc(ORG)} · 보도성과 기준일 {esc(fmt_date(basis))}<br>{esc(rule)}<br>"
-            "기자 이름·연락처는 싣지 않습니다. 성과 단계는 전략홍보실이 확인한 기록만 공개합니다.</footer>")
+            "기자 이름·연락처는 싣지 않습니다.</footer>")

@@ -93,3 +93,55 @@ def test_real_data_local_images_exist() -> None:
         for im in r["images"]:
             if im["src"].startswith("app/static/"):
                 assert (ROOT / im["src"]).exists(), im["src"]
+
+
+def test_real_data_contact_persons_are_separate_from_researchers() -> None:
+    """행사 담당·관련문의 창구는 '연구자'가 아니라 '문의·담당'으로 — 연구자.csv 규칙이 실제 데이터에 반영돼 있다."""
+    rs = {r["id"]: r for r in PAYLOAD["releases"]}
+    assert rs["9202605261"]["researchers"] == [] and [p["name"] for p in rs["9202605261"]["contacts"]] == ["배건열"]
+    assert [p["name"] for p in rs["9202603051"]["researchers"]] == ["신명철"]
+    assert {p["name"] for p in rs["9202603051"]["contacts"]} == {"정수화", "황기섭"}
+
+
+def test_outcome_kpi_has_no_accent_on_zero() -> None:
+    """0건에 앰버 강조를 칠하지 않고 기록을 권한다. 1건 이상이면 강조."""
+    zero, some = T.outcome_kpi(0), T.outcome_kpi(3)
+    assert "kpi hl" not in zero and "기록해 주세요" in zero and "성과가 확인된 보도자료" in zero
+    assert "kpi hl" in some and "성과가 확인된 보도자료" in some
+    assert "kpi hl" not in T.kpi(0, "건", "기술이전", highlight=True)
+
+
+def test_count_status_uses_reader_words() -> None:
+    assert T.count_status("집계 중 (D+22)") == ("집계 중", "기사 집계 · 배포 후 60일까지 집계")
+    assert T.count_status("확정")[0] == "집계 끝"
+    strip = T.stat_strip(rel(status="확정", first_article="2026-06-02"))
+    assert "확정" not in strip and "집계 상태" not in strip
+
+
+def test_people_panel_separates_contacts() -> None:
+    html = T.people_panel(rel(researchers=[], contacts=[{"name": "배건열", "dept": "글로벌전략실", "role": "실장"}]))
+    assert "연구책임자를 따로 적지 않았습니다" in html and "문의·담당" in html
+    assert html.index("문의·담당") < html.index("배건열")
+    assert "문의·담당" not in T.people_panel(rel())  # 문의 담당이 없으면 칸도 없다
+
+
+def test_outcome_disclosure_notice_appears_once() -> None:
+    html = T.outcome_summary("", 0, 2)
+    assert html.count("확인한 기록만") == 1 and "<h3>" not in html  # 섹션 제목과 겹치는 소제목 없음
+    assert "확인한 기록만" not in T.footer("2026-12-17", D.COUNT_RULE)
+
+
+def test_analysis_empty_state_holds_legend_in_one_row() -> None:
+    html = T.empty("아직 확인된 성과 기록이 없습니다", "안내", T.stage_legend())
+    assert html.index("이런 단계로 모입니다") < html.rindex("</div>")  # 범례가 상자 안에
+    assert html.count("<ul") == 1 and "→" in html
+
+
+def test_reader_text_has_no_operator_words() -> None:
+    """열람자에게 보이는 고정 문구에 운영자 말(하한값·검토대기·자동 확정·시트 O)과 해요체가 없다."""
+    src = "".join((ROOT / "app" / f).read_text(encoding="utf-8") for f in ("streamlit_app.py", "theme.py", "store.py", "outcomes.py", "data.py"))
+    shown = re.findall(r"[\"'][^\"'\n]*[가-힣][^\"'\n]*[\"']", src)
+    bad = ["하한값", "검토대기", "자동 '확정'", "시트에서 확인", "구글 시트 연결됨", "사람 확인을 기다리는", "집계 상태",
+           "어요", "해요", "있어요", "달라요", "셨어요"]
+    hits = [(b, s) for s in shown for b in bad if b in s]
+    assert hits == []

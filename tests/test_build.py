@@ -33,3 +33,19 @@ def test_researcher_candidates_skip_pr_office() -> None:
 
 def test_clean_title_strips_naver_markup() -> None:
     assert B.clean_title("<b>생기원</b> &quot;페페&quot;") == '생기원 "페페"'
+
+
+def test_contact_only_rows_are_not_researchers(tmp_path) -> None:
+    """근거가 'HWP 관련문의'뿐인 사람은 문의·담당 — 연구자 칸에 섞이지 않는다(행사 담당·공동 문의처)."""
+    assert B.is_contact_only("HWP 관련문의") and B.is_contact_only("HWP 관련문의(행사 담당)")
+    assert not B.is_contact_only("HWP 관련문의·본문") and not B.is_contact_only("본문")
+    p = tmp_path / "연구자.csv"
+    p.write_text("release_id,이름,소속,직함,확인,근거\n"
+                 "1,신명철,저탄소배출제어연구부문,수석연구원,O,HWP 관련문의·본문\n"
+                 "1,정수화,저탄소배출제어연구부문,수석연구원,O,HWP 관련문의\n"
+                 "2,배건열,글로벌전략실,실장,O,HWP 관련문의(행사 담당)\n"
+                 "2,미확인,부서,직함,,본문\n", encoding="utf-8-sig")
+    rels = B.apply_roster([{"id": "1"}, {"id": "2"}, {"id": "3"}], B.load_roster(p))
+    assert [x["name"] for x in rels[0]["researchers"]] == ["신명철"] and [x["name"] for x in rels[0]["contacts"]] == ["정수화"]
+    assert rels[1]["researchers"] == [] and [x["name"] for x in rels[1]["contacts"]] == ["배건열"]
+    assert rels[2] == {"id": "3", "researchers": [], "contacts": []}
