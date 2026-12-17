@@ -1,0 +1,18 @@
+# 2026 보도자료 성과 허브 — 다크 오로라 테마
+[theme]
+base = "dark"
+primaryColor = "#A78BFA"
+backgroundColor = "#05060B"
+secondaryBackgroundColor = "#151827"
+textColor = "#F4F5FA"
+font = "sans serif"
+
+[server]
+enableStaticServing = true   # app/static/img (홈페이지에 없는 보도자료의 HWP 사진)
+port = 8612
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"

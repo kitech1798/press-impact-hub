@@ -1,0 +1,63 @@
+"""보도자료 데이터 읽기·검색·정렬 — 순수 함수(tests/test_data.py)."""
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter, OrderedDict
+from pathlib import Path
+from typing import Any
+
+DATA_JSON = Path(__file__).resolve().parents[1] / "data" / "releases.json"
+PENDING = "분류 대기"
+KIND_LABEL = {PENDING: "최근 보도"}  # 분류 전인 최근 보도자료 — 내부 용어(분류 대기)를 화면에 내지 않는다
+SORTS = {"latest": "최신순", "media": "보도 매체 많은 순", "articles": "기사 많은 순"}
+
+
+def load(path: Path = DATA_JSON) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", "", (s or "").lower())
+
+
+def haystack(r: dict[str, Any]) -> str:
+    """검색 대상: 제목·부제·요약·본문·연구자(이름·소속)·매체명·기사 제목."""
+    parts = [r["title"], *r["subtitles"], r["summary"], *(b["t"] for b in r["body"]),
+             *(f'{p["name"]} {p["dept"]}' for p in r["researchers"]),
+             *(a["media"] for a in r["articles"]), *(a["title"] for a in r["articles"])]
+    return _norm(" ".join(parts))
+
+
+def search(releases: list[dict[str, Any]], query: str, kind: str = "", sort: str = "latest") -> list[dict[str, Any]]:
+    """띄어쓰기를 무시하고, 검색어 여러 개면 모두 들어간 것만(AND)."""
+    terms = [_norm(t) for t in (query or "").split() if t.strip()]
+    out = [r for r in releases
+           if (not kind or r["type"] == kind) and all(t in haystack(r) for t in terms)]
+    key = {"latest": lambda r: r["date"], "media": lambda r: (r["media_count"], r["date"]),
+           "articles": lambda r: (r["article_count"], r["date"])}.get(sort, lambda r: r["date"])
+    return sorted(out, key=key, reverse=True)
+
+
+def kinds(releases: list[dict[str, Any]]) -> list[str]:
+    """필터 칩 — 많은 순. '분류 대기'는 맨 뒤."""
+    c = Counter(r["type"] for r in releases)
+    return sorted(c, key=lambda k: (k == PENDING, -c[k], k))
+
+
+def media_groups(articles: list[dict[str, str]]) -> OrderedDict[str, list[dict[str, str]]]:
+    """매체별 기사 묶음 — 기사 많은 매체 먼저, 같으면 먼저 보도한 매체."""
+    g: dict[str, list[dict[str, str]]] = {}
+    for a in sorted(articles, key=lambda a: a["date"]):
+        g.setdefault(a["media"] or "매체 미상", []).append(a)
+    return OrderedDict(sorted(g.items(), key=lambda kv: (-len(kv[1]), kv[1][0]["date"])))
+
+
+def totals(releases: list[dict[str, Any]]) -> dict[str, int]:
+    media = {a["media"] for r in releases for a in r["articles"] if a["media"]}
+    return {"releases": len(releases), "articles": sum(r["article_count"] for r in releases),
+            "media": len(media), "photos": sum(len(r["images"]) for r in releases)}
+
+
+def by_id(releases: list[dict[str, Any]], rid: str) -> dict[str, Any] | None:
+    return next((r for r in releases if r["id"] == rid), None)
