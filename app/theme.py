@@ -29,6 +29,7 @@ STAGE_COLORS = {  # 데이터 색 — 의미와 1:1. 기술이전=앰버(핵심)
 }
 CUM_LABELS = {"contact": "연락 있음", "meeting": "미팅 이상"}  # 누적 구간 이름 — 분석 막대와 빈 상태 범례가 같이 쓴다
 APP_NAME = "KITECH 보도 성과"
+CREDIT = "정재혁"  # 우측 상단 만든 사람 표기(재혁님 지시 2026-12-17)
 ORG = "한국생산기술연구원 전략홍보실"
 
 _NOISE = ("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>"
@@ -90,12 +91,17 @@ padding:16px 0;margin:0 0 8px;background:linear-gradient(var(--bg) 60%,transpare
 .brand i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--a1),var(--a2),var(--a3),var(--a4),var(--a1));
 box-shadow:0 0 18px rgba(157,92,255,.55);}
 .brand small{color:var(--mute);font-weight:500;font-size:var(--t5);}
+.navr{display:flex;align-items:center;gap:14px;}
+.credit{font-size:var(--t5);font-weight:600;letter-spacing:.02em;white-space:nowrap;color:#E9E4FF;
+background:linear-gradient(90deg,#FFFFFF 0%,var(--a2) 45%,var(--a3) 100%);-webkit-background-clip:text;background-clip:text;
+-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--a2) 70%,transparent)) drop-shadow(0 0 10px color-mix(in srgb,var(--a3) 35%,transparent));}
+.credit b{font-weight:800;}
 .navl{display:flex;gap:4px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(14px);}
 .navl a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;color:var(--ink2);font-weight:600;font-size:15px;
 transition:background .18s var(--ease),color .18s var(--ease);}
 .navl a:hover{color:var(--ink);background:rgba(255,255,255,.05);}
 .navl a[aria-current="page"]{background:var(--ink);color:#0B0C12;}
-@media(max-width:640px){.brand small{display:none}.navl a{padding:0 12px;font-size:14px;}}
+@media(max-width:640px){.brand small{display:none}.navr{flex-direction:column;align-items:flex-end;gap:4px;}.credit{font-size:11px;}.navl a{padding:0 12px;font-size:14px;}}
 
 /* ── 히어로: Grainy Blur ── */
 .hero{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line);padding:56px 48px 40px;margin:8px 0 40px;
@@ -329,8 +335,8 @@ def nav(active: str) -> str:
         cur = " aria-current='page'" if key == active else ""
         return f"<a href='{href}' target='_self'{cur}>{label}</a>"
     return (f"<nav class='nav' aria-label='주 메뉴'><a class='brand' href='?' target='_self'><i></i>{APP_NAME}"
-            f"<small>· {ORG}</small></a><div class='navl'>{link('list', '?', '보도자료')}"
-            f"{link('impact', '?view=impact', '성과 분석')}</div></nav>")
+            f"<small>· {ORG}</small></a><div class='navr'><span class='credit'>made by <b>{esc(CREDIT)}</b></span>"
+            f"<div class='navl'>{link('list', '?', '보도자료')}{link('impact', '?view=impact', '성과 분석')}</div></div></nav>")
 
 
 def stage_badge(stage: str) -> str:
