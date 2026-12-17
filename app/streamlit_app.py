@@ -26,7 +26,7 @@ KST = ZoneInfo("Asia/Seoul")
 SUBMIT_COOLDOWN_S = 20  # 같은 화면에서 연달아 보내기(두 번 클릭·장난) 막기
 ARTICLES_FIRST = 6  # 상세 화면에 먼저 펼쳐 두는 기사 카드 수 — 나머지는 '전체 보기'
 
-st.set_page_config(page_title="2026 보도자료 성과 · KITECH", page_icon="✦", layout="wide",
+st.set_page_config(page_title="한국생산기술연구원 2026년 보도성과", page_icon="✦", layout="wide",
                    initial_sidebar_state="collapsed")
 
 

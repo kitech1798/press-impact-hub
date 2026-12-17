@@ -105,9 +105,9 @@ def test_real_data_contact_persons_are_separate_from_researchers() -> None:
 
 
 def test_outcome_kpi_has_no_accent_on_zero() -> None:
-    """0건에 앰버 강조를 칠하지 않고 기록을 권한다. 1건 이상이면 강조."""
+    """0건에 앰버 강조를 칠하지 않고 덧붙임 문구도 없다. 1건 이상이면 강조."""
     zero, some = T.outcome_kpi(0), T.outcome_kpi(3)
-    assert "kpi hl" not in zero and "기록해 주세요" in zero and "성과가 확인된 보도자료" in zero
+    assert "kpi hl" not in zero and "기록해 주세요" not in zero and "성과가 확인된 보도자료" in zero
     assert "kpi hl" in some and "성과가 확인된 보도자료" in some
     assert "kpi hl" not in T.kpi(0, "건", "기술이전", highlight=True)
 

@@ -122,7 +122,6 @@ background:linear-gradient(180deg,#FFFFFF 10%,rgba(255,255,255,.55) 62%,rgba(255
 .kpi .k{margin-top:10px;font-size:14px;color:var(--mute);font-weight:500;}
 .kpi.hl{border-color:rgba(251,191,36,.35);background:linear-gradient(160deg,rgba(251,191,36,.12),rgba(8,9,16,.55) 55%);}
 .kpi.hl .v{color:#FCD34D;}
-.kpi .inv{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink2);}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.hero{padding:40px 24px 28px;}}
 
 /* ── 섹션 머리 ── */
@@ -363,9 +362,7 @@ def hero(t: Mapping[str, int], outcomes_n: int, basis: str) -> str:
         "<section class='hero' aria-labelledby='hero-h'><div class='glow'></div><div class='grain'></div>"
         f"<span class='eyebrow'><b></b>보도성과 기준일 {esc(fmt_date(basis))}</span>"
         "<div class='year' aria-hidden='true'>2026</div>"
-        "<h1 id='hero-h'>보도자료가 나간 뒤, 무엇이 남았나</h1>"
-        "<p class='lede'>2026년 보도자료마다 실린 매체와 기사, 그리고 연구자가 기록한 그다음 이야기 — "
-        "기술이전·후속 과제·창업·연락까지 한 화면에 모았습니다.</p>"
+        "<h1 id='hero-h'>한국생산기술연구원 2026년 보도성과</h1>"
         "<div class='kpis'>"
         f"<div class='kpi'><div class='v mono'>{t['releases']}<small>건</small></div><div class='k'>2026년 보도자료</div></div>"
         f"<div class='kpi'><div class='v mono'>{t['articles']:,}<small>건</small></div><div class='k'>실린 기사</div></div>"
@@ -383,11 +380,9 @@ def kpi(value: int, unit: str, label: str, highlight: bool = False, total: int |
 
 
 def outcome_kpi(n: int) -> str:
-    """목록 히어로 4번째 지표. 0이면 강조 없이 기록을 권하는 한 줄."""
-    if n > 0:
-        return kpi(n, "건", "성과가 확인된 보도자료", highlight=True)
-    return ("<div class='kpi'><div class='v mono'>0<small>건</small></div><div class='k'>성과가 확인된 보도자료</div>"
-            "<p class='inv'>보도 이후 연락이 있었다면 보도자료 상세 화면에서 기록해 주세요.</p></div>")
+    """목록 히어로 4번째 지표. 0이면 강조색만 끈다(첫 화면에서 '성과 없음'을 가장 크게 알리지 않도록).
+    덧붙임 안내 문구는 재혁님 지시(2026-12-17)로 뺐다 — 다른 세 지표와 같은 모양을 유지."""
+    return kpi(n, "건", "성과가 확인된 보도자료", highlight=n > 0)
 
 
 def _photo(r: Mapping[str, Any], big: bool = False) -> str:
