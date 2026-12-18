@@ -19,13 +19,13 @@ from urllib.parse import quote, urlparse
 from outcomes import BRANCHES, STAGES
 
 # ── 토큰 ─────────────────────────────────────────────────────────
-BG, S1, S2 = "#05060B", "#0D0F18", "#151827"
-INK, INK2, MUTE = "#F4F5FA", "#C9CDDB", "#9298AB"   # MUTE: BG 위 약 6.9:1
-ACCENT = "#A78BFA"                                    # UI 강조 하나(링크·포커스·선택)
-AURORA = ("#4F6BFF", "#9D5CFF", "#FF5FA2", "#2DD4BF")  # 히어로 빛에만
+BG, S1, S2 = "#070D17", "#0E1928", "#152335"
+INK, INK2, MUTE = "#F2F7FC", "#C9D8E7", "#9DADC2"
+ACCENT = "#79DAD4"                                    # UI 강조 하나(링크·포커스·선택)
+AURORA = ("#335FD1", "#207DA8", "#24B3A1", "#80E4D1")  # 히어로 빛에만
 STAGE_COLORS = {  # 데이터 색 — 의미와 1:1. 기술이전=앰버(핵심), 연락 없음은 가장 어둡게
-    "transfer": "#FBBF24", "startup": "#F472B6", "project": "#34D399",
-    "meeting": "#60A5FA", "contact": "#A1A1AA", "none": "#52525B",
+    "transfer": "#F4BE72", "startup": "#ED98B5", "project": "#60D4B2",
+    "meeting": "#83B2F8", "contact": "#A6B6C8", "none": "#627187",
 }
 CUM_LABELS = {"contact": "연락 있음", "meeting": "미팅 이상"}  # 누적 구간 이름 — 분석 막대와 빈 상태 범례가 같이 쓴다
 APP_NAME = "KITECH 보도 성과"
@@ -62,7 +62,7 @@ def fmt_date(d: str) -> str:
 _CSS = """
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css');
 :root{--bg:__BG__;--s1:__S1__;--s2:__S2__;--ink:__INK__;--ink2:__INK2__;--mute:__MUTE__;--accent:__ACCENT__;
---line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--glass:rgba(20,23,38,.55);
+--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--glass:rgba(20,35,53,.55);
 --a1:__A1__;--a2:__A2__;--a3:__A3__;--a4:__A4__;--r:18px;--r-s:12px;--ease:cubic-bezier(.2,.8,.2,1);
 --t1:clamp(30px,4.2vw,49px);--t2:clamp(25px,3vw,31px);--t3:20px;--t4:16px;--t5:13px;}
 .stApp *:not([data-testid="stIconMaterial"]):not([class*="material"]):not([class*="Material"]){
@@ -78,7 +78,7 @@ html,body,.stApp{background:var(--bg) !important;color:var(--ink);word-break:kee
 @media(max-width:640px){.block-container{padding:0 16px 72px !important;}}
 /* Streamlit 마크다운의 링크 색·밑줄이 부품을 덮지 않게 — 부품 링크는 전부 자기 색을 쓴다 */
 .stApp .nav a,.stApp a.pc,.stApp a.back,.stApp a.btn-out,.stApp a.mchip,.stApp a.art,.stApp a.brand,.stApp a.rec-link{color:inherit !important;text-decoration:none !important;}
-.stApp .navl a[aria-current="page"]{color:#0B0C12 !important;}
+.stApp .navl a[aria-current="page"]{color:#081421 !important;}
 .stApp .art .go{color:var(--accent) !important;}
 [data-testid="stMainBlockContainer"]{padding-top:12px !important;}
 :focus-visible{outline:2px solid var(--accent) !important;outline-offset:3px;border-radius:6px;}
@@ -88,46 +88,62 @@ html,body,.stApp{background:var(--bg) !important;color:var(--ink);word-break:kee
 .nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
 padding:16px 0;margin:0 0 8px;background:linear-gradient(var(--bg) 60%,transparent);}
 .brand{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:var(--t4);letter-spacing:-.01em;}
-.brand i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--a1),var(--a2),var(--a3),var(--a4),var(--a1));
-box-shadow:0 0 18px rgba(157,92,255,.55);}
+.brand img{width:32px;height:32px;object-fit:contain;flex:none;}@media(max-width:640px){.brand img{width:26px;height:26px;}.nav .brand{gap:6px;font-size:14px;white-space:nowrap}.nav .navl a{padding:0 8px;font-size:13px;white-space:nowrap}.nav{gap:6px}@media(max-width:360px){.nav{flex-wrap:wrap}}}
 .brand small{color:var(--mute);font-weight:500;font-size:var(--t5);}
 .navr{display:flex;align-items:center;gap:14px;}
-.credit{font-size:var(--t5);font-weight:600;letter-spacing:.02em;white-space:nowrap;color:#E9E4FF;
-background:linear-gradient(90deg,#FFFFFF 0%,var(--a2) 45%,var(--a3) 100%);-webkit-background-clip:text;background-clip:text;
+.credit{font-size:var(--t5);font-weight:600;letter-spacing:.02em;white-space:nowrap;color:#CFF9F6;
+background:linear-gradient(90deg,#FFFFFF 0%,#A9DCF9 45%,#80E4D1 100%);-webkit-background-clip:text;background-clip:text;
 -webkit-text-fill-color:transparent;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--a2) 70%,transparent)) drop-shadow(0 0 10px color-mix(in srgb,var(--a3) 35%,transparent));}
 .credit b{font-weight:800;}
 .navl{display:flex;gap:4px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(14px);}
 .navl a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;color:var(--ink2);font-weight:600;font-size:15px;
 transition:background .18s var(--ease),color .18s var(--ease);}
 .navl a:hover{color:var(--ink);background:rgba(255,255,255,.05);}
-.navl a[aria-current="page"]{background:var(--ink);color:#0B0C12;}
+.navl a[aria-current="page"]{background:var(--ink);color:#081421;}
 @media(max-width:640px){.brand small{display:none}.navr{flex-direction:column;align-items:flex-end;gap:4px;}.credit{font-size:11px;}.navl a{padding:0 12px;font-size:14px;}}
 
 /* ── 히어로: Grainy Blur ── */
 .hero{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line);padding:56px 48px 40px;margin:8px 0 40px;
-background:radial-gradient(120% 120% at 0% 0%,#0E1022 0%,var(--bg) 60%);isolation:isolate;}
+background:radial-gradient(120% 120% at 0% 0%,#101F36 0%,var(--bg) 60%);isolation:isolate;}
 .hero .glow{position:absolute;inset:-20%;z-index:-2;filter:blur(70px) saturate(1.2);opacity:.85;
 background:radial-gradient(32% 40% at 78% 28%,var(--a2),transparent 70%),radial-gradient(28% 36% at 92% 70%,var(--a3),transparent 70%),
 radial-gradient(30% 34% at 58% 92%,var(--a1),transparent 72%),radial-gradient(22% 26% at 30% 10%,var(--a4),transparent 70%);
 animation:drift 18s ease-in-out infinite alternate;}
 .hero .grain{position:absolute;inset:0;z-index:-1;opacity:.22;mix-blend-mode:overlay;background-image:url("__NOISE__");}
+.hero::before{content:"";position:absolute;right:6%;top:6%;width:36%;height:66%;z-index:-1;pointer-events:none;
+background:url("__EMBLEM__") center/contain no-repeat;filter:drop-shadow(0 0 12px #61DFEF45);
+animation:emblem-float 9s ease-in-out infinite alternate;}
+@keyframes emblem-float{from{transform:translateY(-1%)}to{transform:translateY(2%)}}
+/* 목록 히어로(.lh)만 지표 3칸 — 성과 분석 히어로는 4칸(확인 대기 포함)이라 같은 규칙을 쓰면 넷째 칸이 아랫줄로 떨어진다 */
+.hero.lh .kpis{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media(max-width:640px){.hero.lh .kpis{gap:6px;margin-top:26px}.hero.lh .kpi{padding:14px 2px;text-align:center;border-radius:12px}
+.hero.lh .kpi .v{font-size:clamp(20px,6vw,29px)}.hero.lh .kpi .v small{font-size:12px;margin-left:1px}
+.hero.lh .kpi .k{font-size:clamp(11px,3vw,13px)}}
+.hero .kpi .k{color:var(--ink2);}
+.hero:not(.lh)::before{top:8%;height:48%;width:30%;}  /* 성과 분석: 엠블럼이 지표 줄을 덮지 않게 */
+@media(max-width:1000px){.hero::before{width:31%;right:4%;top:10%;height:36%}}
+/* 모바일: 엠블럼을 '2026' 숫자와 겹치지 않게 오른쪽 위 모서리(기준일 칩 옆)로 */
+@media(max-width:640px){.hero::before{width:56px;height:56px;right:16px;top:18px;filter:brightness(1.4)}}
+@media(max-width:375px){.hero.lh .year{font-size:28vw}.hero.lh h1{font-size:7.3vw}}
+@media(prefers-reduced-motion:reduce){.hero::before{animation:none;background-image:url("__STILL__");}
+.pc,.pc .ph img{transition:none;}.pc:hover,.pc:hover .ph img{transform:none;}}
 @keyframes drift{to{transform:translate3d(-4%,3%,0) scale(1.06);}}
 @media(prefers-reduced-motion:reduce){.hero .glow{animation:none;}}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:var(--t5);font-weight:600;letter-spacing:.08em;color:var(--ink2);
-text-transform:uppercase;padding:6px 12px;border:1px solid var(--line2);border-radius:999px;background:rgba(5,6,11,.35);}
+text-transform:uppercase;padding:6px 12px;border:1px solid var(--line2);border-radius:999px;background:rgba(7,13,23,.35);}
 .eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--a4);box-shadow:0 0 10px var(--a4);}
-.year{font-size:clamp(112px,21vw,272px);line-height:.82;font-weight:800;letter-spacing:-.06em;margin:24px 0 8px -6px;
+.year{font-size:clamp(112px,21vw,272px);line-height:.82;font-weight:800;letter-spacing:-.06em;margin:8px 0 32px -6px;
 background:linear-gradient(180deg,#FFFFFF 10%,rgba(255,255,255,.55) 62%,rgba(255,255,255,.08) 100%);
 -webkit-background-clip:text;background-clip:text;color:transparent;}
 .hero h1{font-size:var(--t1);line-height:1.2;font-weight:750;letter-spacing:-.025em;margin:0 0 12px;max-width:16em;}
 .hero .lede{font-size:18px;line-height:1.7;color:var(--ink2);max-width:36em;margin:0;}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px;}
-.kpi{background:rgba(8,9,16,.5);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 18px;backdrop-filter:blur(16px);}
+.kpi{background:rgba(8,19,31,.5);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 18px;backdrop-filter:blur(16px);}
 .kpi .v{font-size:clamp(31px,3.6vw,44px);font-weight:750;letter-spacing:-.03em;line-height:1;}
 .kpi .v small{font-size:16px;font-weight:600;color:var(--ink2);margin-left:4px;letter-spacing:0;}
 .kpi .k{margin-top:10px;font-size:14px;color:var(--mute);font-weight:500;}
-.kpi.hl{border-color:rgba(251,191,36,.35);background:linear-gradient(160deg,rgba(251,191,36,.12),rgba(8,9,16,.55) 55%);}
-.kpi.hl .v{color:#FCD34D;}
+.kpi.hl{border-color:rgba(244,190,114,.35);background:linear-gradient(160deg,rgba(244,190,114,.12),rgba(8,19,31,.55) 55%);}
+.kpi.hl .v{color:#FFD18B;}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.hero{padding:40px 24px 28px;}}
 
 /* ── 섹션 머리 ── */
@@ -146,18 +162,18 @@ div[data-testid="stTextInput"] input{font-size:16px !important;color:var(--ink) 
 background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%239298AB' stroke-width='2' stroke-linecap='round'><circle cx='9' cy='9' r='6.5'/><path d='m14 14 4 4'/></svg>") !important;
 background-repeat:no-repeat !important;background-position:16px 50% !important;}
 div[data-testid="stTextInput"] div[data-baseweb="input"]{border:1px solid var(--line2) !important;border-radius:16px !important;background:var(--s1) !important;}
-div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within{border-color:var(--accent) !important;box-shadow:0 0 0 4px rgba(167,139,250,.18);}
+div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within{border-color:var(--accent) !important;box-shadow:0 0 0 4px rgba(121,218,212,.18);}
 div[data-testid="stTextInput"] label p,div[data-testid="stSelectbox"] label p,div[data-testid="stPills"] label p{color:var(--mute) !important;font-size:14px !important;}
 div[data-baseweb="select"]>div{background:var(--s1) !important;border:1px solid var(--line2) !important;border-radius:16px !important;min-height:56px;align-items:center;}
 button[data-testid^="stBaseButton-pills"]{min-height:44px;border-radius:999px !important;border:1px solid var(--line2) !important;background:transparent !important;
 color:var(--ink2) !important;padding:0 16px !important;transition:all .18s var(--ease);}
 button[data-testid^="stBaseButton-pills"]:hover{border-color:var(--ink2) !important;color:var(--ink) !important;}
-button[data-testid="stBaseButton-pillsActive"]{background:var(--ink) !important;color:#0B0C12 !important;border-color:var(--ink) !important;}
+button[data-testid="stBaseButton-pillsActive"]{background:var(--ink) !important;color:#081421 !important;border-color:var(--ink) !important;}
 div[data-testid="stForm"]{border:1px solid var(--line) !important;border-radius:var(--r) !important;background:var(--s1);padding:28px !important;}
 button[data-testid="stBaseButton-primary"],button[data-testid="stBaseButton-primaryFormSubmit"]{min-height:52px;border-radius:14px !important;font-weight:700 !important;
-font-size:16px !important;background:linear-gradient(120deg,var(--a1),var(--a2) 55%,var(--a3)) !important;border:0 !important;color:#fff !important;
-box-shadow:0 10px 30px -10px rgba(157,92,255,.7);transition:transform .16s var(--ease),box-shadow .16s var(--ease);}
-button[data-testid="stBaseButton-primary"]:hover,button[data-testid="stBaseButton-primaryFormSubmit"]:hover{transform:translateY(-1px);box-shadow:0 14px 34px -10px rgba(157,92,255,.85);}
+font-size:16px !important;background:linear-gradient(120deg,#3456B2,#17668D 55%,#08736F) !important;border:0 !important;color:#fff !important;
+box-shadow:0 10px 30px -10px rgba(32,125,168,.7);transition:transform .16s var(--ease),box-shadow .16s var(--ease);}
+button[data-testid="stBaseButton-primary"]:hover,button[data-testid="stBaseButton-primaryFormSubmit"]:hover{transform:translateY(-1px);box-shadow:0 14px 34px -10px rgba(32,125,168,.85);}
 button[data-testid="stBaseButton-secondary"]{min-height:44px;border-radius:12px !important;border:1px solid var(--line2) !important;background:transparent !important;}
 div[data-testid="stRadio"] label,div[data-testid="stCheckbox"] label{min-height:44px;align-items:center;}
 div[data-testid="stExpander"] details{border:1px solid var(--line) !important;border-radius:var(--r) !important;background:var(--s1);}
@@ -173,11 +189,11 @@ div[data-baseweb="tab-border"]{display:none;}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin:8px 0 24px;}
 .pc{position:relative;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;background:var(--s1);border:1px solid var(--line);
 transition:transform .22s var(--ease),border-color .22s var(--ease),box-shadow .22s var(--ease);}
-.pc:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 24px 48px -24px rgba(0,0,0,.8),0 0 0 1px rgba(167,139,250,.12);}
+.pc:hover{transform:translateY(-4px);border-color:rgba(121,218,212,.58);box-shadow:0 0 25px rgba(55,181,189,.12),0 24px 48px -24px rgba(0,0,0,.8),0 0 0 1px rgba(121,218,212,.12);}
 .pc .ph{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--s2);}
 .pc .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s var(--ease);}
 .pc:hover .ph img{transform:scale(1.04);}
-.pc .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(5,6,11,.75));}
+.pc .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(7,13,23,.75));}
 .pc .tag{position:absolute;left:14px;top:14px;z-index:2;}
 .pc .dt{position:absolute;right:14px;bottom:12px;z-index:2;font-size:13px;font-weight:600;color:var(--ink);opacity:.92;}
 .pc .bd{display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px;flex:1;}
@@ -190,13 +206,13 @@ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hi
 .stat b{font-size:24px;font-weight:750;letter-spacing:-.02em;}
 .stat span{font-size:13px;color:var(--mute);}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:600;
-background:rgba(5,6,11,.62);border:1px solid var(--line2);color:var(--ink);backdrop-filter:blur(10px);white-space:nowrap;}
+background:rgba(7,13,23,.62);border:1px solid var(--line2);color:var(--ink);backdrop-filter:blur(10px);white-space:nowrap;}
 .chip.soft{background:rgba(255,255,255,.04);}
 .badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap;}
 .badge i{width:8px;height:8px;border-radius:50%;}
 .badge.wait{color:var(--mute);background:rgba(255,255,255,.04);border:1px dashed var(--line2);font-weight:600;}
 .ph-fallback{width:100%;height:100%;display:flex;align-items:flex-end;padding:18px;font-size:13px;color:var(--ink2);
-background:radial-gradient(60% 80% at 80% 20%,rgba(157,92,255,.45),transparent 70%),radial-gradient(60% 70% at 10% 90%,rgba(79,107,255,.4),transparent 70%),var(--s2);}
+background:radial-gradient(60% 80% at 80% 20%,rgba(32,125,168,.45),transparent 70%),radial-gradient(60% 70% at 10% 90%,rgba(51,95,209,.4),transparent 70%),var(--s2);}
 
 /* ── 빈 상태 ── */
 .empty{text-align:center;padding:64px 24px;border:1px dashed var(--line2);border-radius:var(--r);background:rgba(255,255,255,.015);margin:8px 0 24px;}
@@ -209,7 +225,7 @@ background:radial-gradient(60% 80% at 80% 20%,rgba(157,92,255,.45),transparent 7
 .back:hover{color:var(--ink);}
 .dh{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line);margin:4px 0 32px;min-height:420px;display:flex;align-items:flex-end;isolation:isolate;}
 .dh .bgimg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center 25%;transform:scale(1.02);}
-.dh::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,6,11,.15) 0%,rgba(5,6,11,.55) 45%,rgba(5,6,11,.96) 100%);}
+.dh::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,13,23,.15) 0%,rgba(7,13,23,.55) 45%,rgba(7,13,23,.96) 100%);}
 .dh .in{padding:40px 44px;width:100%;}
 .dh .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
 .dh h1{font-size:var(--t1);line-height:1.22;font-weight:780;letter-spacing:-.028em;margin:0 0 14px;max-width:22em;text-shadow:0 2px 24px rgba(0,0,0,.5);}
@@ -232,7 +248,7 @@ background:radial-gradient(60% 80% at 80% 20%,rgba(157,92,255,.45),transparent 7
 .panel{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:20px;}
 .person{display:flex;gap:12px;align-items:center;padding:10px 0;}
 .person+.person{border-top:1px solid var(--line);}
-.av{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:750;font-size:17px;color:#0B0C12;
+.av{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:750;font-size:17px;color:#081421;
 background:linear-gradient(135deg,var(--a4),var(--a1));}
 .person b{display:block;font-size:16px;font-weight:700;}
 .person span{display:block;font-size:13px;color:var(--mute);line-height:1.5;}
@@ -243,7 +259,7 @@ font-size:15px;color:var(--ink);transition:background .18s var(--ease);}
 .photos figure{margin:0;border-radius:var(--r-s);overflow:hidden;background:var(--s2);border:1px solid var(--line);}
 .photos figure:first-child{grid-column:1/-1;}
 .photos img{width:100%;display:block;max-height:520px;object-fit:cover;}
-.photos figure:not(:first-child) img{aspect-ratio:4/3;object-fit:contain;background:#0B0D16;}
+.photos figure:not(:first-child) img{aspect-ratio:4/3;object-fit:contain;background:#0A1321;}
 .photos figure:last-child:nth-child(even){grid-column:1/-1;}
 .photos figcaption{font-size:13px;color:var(--mute);padding:10px 14px;line-height:1.6;}
 .mchips{display:flex;flex-wrap:wrap;gap:8px;}
@@ -263,20 +279,20 @@ transition:border-color .18s var(--ease),background .18s var(--ease);}
 /* ── 성과 ── */
 .oc{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}
 .oc-hero{border-radius:var(--r);padding:24px;border:1px solid var(--line);background:
-radial-gradient(80% 140% at 100% 0%,rgba(251,191,36,.10),transparent 60%),var(--s1);margin-bottom:16px;}
+radial-gradient(80% 140% at 100% 0%,rgba(244,190,114,.10),transparent 60%),var(--s1);margin-bottom:16px;}
 .oc-hero h3{margin:0 0 6px;font-size:var(--t3);font-weight:750;}
 .oc-hero p{margin:0 0 14px;color:var(--mute);font-size:15px;line-height:1.7;}
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:0;list-style:none;}
 .steps li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);}
 .steps li i{width:8px;height:8px;border-radius:50%;}
 .notice{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:var(--r-s);font-size:15px;line-height:1.65;margin:8px 0 16px;}
-.notice.ok{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);}
+.notice.ok{background:rgba(96,212,178,.08);border:1px solid rgba(96,212,178,.35);}
 .notice.err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.4);}
-.notice.info{background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.3);}
+.notice.info{background:rgba(121,218,212,.07);border:1px solid rgba(121,218,212,.3);}
 .funnel{display:flex;flex-direction:column;gap:10px;}
 .anchor{scroll-margin-top:96px;}
-.rec-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:700;font-size:15px;color:var(--ink);background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.38);transition:background .18s var(--ease);}
-.rec-link:hover{background:rgba(167,139,250,.18);}
+.rec-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;font-weight:700;font-size:15px;color:var(--ink);background:rgba(121,218,212,.10);border:1px solid rgba(121,218,212,.38);transition:background .18s var(--ease);}
+.rec-link:hover{background:rgba(121,218,212,.18);}
 .rec-link.m-only{display:none;margin:-16px 0 24px;}
 @media(max-width:640px){.rec-link.m-only{display:flex;}}
 .steps .grp{gap:8px;flex-wrap:wrap;border-style:dashed;background:none;}
@@ -307,8 +323,50 @@ radial-gradient(80% 140% at 100% 0%,rgba(251,191,36,.10),transparent 60%),var(--
 """
 
 
+def _emblem_uri(moving: bool) -> str:
+    """Trace the emblem with nested curves and offset highlights."""
+    green = [
+        (76, 183, 137, 168, 163, 146, 177, 83, 208, -41, 387, -11, 382, 108,
+         380, 175, 329, 199, 279, 207, 240, 213, 218, 243, 214, 276, 198, 208, 151, 171, 76, 183),
+        (174, 165, 210, 143, 211, 89, 245, 67, 297, 29, 356, 93, 310, 134,
+         288, 155, 252, 152, 228, 169, 217, 175, 212, 180, 207, 190, 196, 178, 183, 169, 174, 165),
+    ]
+    silver = [
+        (275, 344, 211, 355, 166, 405, 177, 470, 165, 413, 149, 397, 82, 382,
+         -32, 356, -11, 186, 91, 182, 158, 176, 199, 217, 210, 279, 217, 319, 242, 340, 275, 344),
+        (184, 336, 170, 340, 161, 350, 155, 360, 143, 350, 120, 345, 94, 332,
+         40, 314, 57, 239, 100, 239, 136, 239, 148, 267, 156, 292, 162, 311, 172, 326, 184, 336),
+    ]
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 580 580"><defs>',
+        ('<mask id="hole"><rect width="560" height="560" fill="white"/>'
+         '<circle cx="449" cy="277" r="43" fill="black"/></mask></defs>'),
+    ]
+    for j, (shape, color) in enumerate(((silver, "#B1CDE7"), (silver, "#96C9E7"),
+                                         (green, "#92F6BC"), (green, "#64C6FF"))):
+        rotation = ' transform="rotate(180 280 280)"' if j % 2 else ""
+        mask = ' mask="url(#hole)"' if j == 3 else ""
+        parts.append(f'<g{mask}><g{rotation} fill="none" stroke="{color}">')
+        for i in range(15):
+            t = i / 14
+            points = [f"{a + (b - a) * t:.1f}" for a, b in zip(*shape)]
+            d = "M" + " ".join(points[:2]) + "C" + " ".join(points[2:]) + "Z"
+            opacity = 0.86 if i == 0 else 0.58 - 0.023 * i
+            parts.append(f'<path d="{d}" stroke-width="1.5" opacity="{opacity:.2f}"/>')
+            if moving and i in (0, 4, 8):
+                parts.append(
+                    f'<path d="{d}" pathLength="100" stroke="#E4FFFC" stroke-width="2.3" '
+                    f'stroke-dasharray="9 91" stroke-linecap="round" opacity=".8">'
+                    f'<animate attributeName="stroke-dashoffset" from="100" to="0" '
+                    f'dur="{8 + j}s" begin="-{j + i * 0.14}s" repeatCount="indefinite"/></path>'
+                )
+        parts.append('</g></g>')
+    parts.append('<circle cx="449" cy="277" r="40" fill="none" stroke="#9DDFFF" stroke-width="2"/></svg>')
+    return "data:image/svg+xml," + quote("".join(parts), safe="")
+
+
 def css() -> str:
-    s = _CSS
+    s = _CSS.replace("__EMBLEM__", _emblem_uri(True)).replace("__STILL__", _emblem_uri(False))
     for k, v in {"__BG__": BG, "__S1__": S1, "__S2__": S2, "__INK__": INK, "__INK2__": INK2, "__MUTE__": MUTE,
                  "__ACCENT__": ACCENT, "__A1__": AURORA[0], "__A2__": AURORA[1], "__A3__": AURORA[2],
                  "__A4__": AURORA[3], "__NOISE__": _NOISE}.items():
@@ -334,7 +392,7 @@ def nav(active: str) -> str:
     def link(key: str, href: str, label: str) -> str:
         cur = " aria-current='page'" if key == active else ""
         return f"<a href='{href}' target='_self'{cur}>{label}</a>"
-    return (f"<nav class='nav' aria-label='주 메뉴'><a class='brand' href='?' target='_self'><i></i>{APP_NAME}"
+    return (f"<nav class='nav' aria-label='주 메뉴'><a class='brand' href='?' target='_self'><img src='app/static/img/emblem.webp' alt=''>{APP_NAME}"
             f"<small>· {ORG}</small></a><div class='navr'><span class='credit'>made by <b>{esc(CREDIT)}</b></span>"
             f"<div class='navl'>{link('list', '?', '보도자료')}{link('impact', '?view=impact', '성과 분석')}</div></div></nav>")
 
@@ -365,15 +423,14 @@ def pending_badge(n: int) -> str:
 
 def hero(t: Mapping[str, int], outcomes_n: int, basis: str) -> str:
     return (
-        "<section class='hero' aria-labelledby='hero-h'><div class='glow'></div><div class='grain'></div>"
+        "<section class='hero lh' aria-labelledby='hero-h'><div class='glow'></div><div class='grain'></div>"
         f"<span class='eyebrow'><b></b>보도성과 기준일 {esc(fmt_date(basis))}</span>"
         "<div class='year' aria-hidden='true'>2026</div>"
-        "<h1 id='hero-h'>한국생산기술연구원 2026년 보도성과</h1>"
+        "<h1 id='hero-h'>한국생산기술연구원 보도성과</h1>"
         "<div class='kpis'>"
         f"<div class='kpi'><div class='v mono'>{t['releases']}<small>건</small></div><div class='k'>2026년 보도자료</div></div>"
         f"<div class='kpi'><div class='v mono'>{t['articles']:,}<small>건</small></div><div class='k'>실린 기사</div></div>"
         f"<div class='kpi'><div class='v mono'>{t['media']}<small>곳</small></div><div class='k'>보도한 매체</div></div>"
-        f"{outcome_kpi(outcomes_n)}"
         "</div></section>"
     )
 
@@ -446,8 +503,8 @@ def detail_header(r: Mapping[str, Any], stages: Sequence[str] = (), pending: int
     imgs = r.get("images") or []
     bg = safe_url(imgs[0]["src"]) if imgs else ""
     bg_html = (f"<div class='bgimg' style=\"background-image:url('{bg}')\"></div>" if bg else
-               "<div class='bgimg' style='background:radial-gradient(60% 80% at 80% 20%,#9D5CFF,transparent 70%),"
-               "radial-gradient(60% 70% at 10% 90%,#4F6BFF,transparent 70%),#151827'></div>")
+               "<div class='bgimg' style='background:radial-gradient(60% 80% at 80% 20%,#207DA8,transparent 70%),"
+               "radial-gradient(60% 70% at 10% 90%,#335FD1,transparent 70%),#152335'></div>")
     tag = f"<span class='chip'>{esc(r['type'])}</span>" if r.get("type") and r["type"] != "분류 대기" else ""
     subs = "".join(f"<li>{esc(s)}</li>" for s in r.get("subtitles") or [])
     return (f"<header class='dh'>{bg_html}<div class='in'><div class='meta'><span class='chip mono'>{esc(fmt_date(r['date']))}</span>"

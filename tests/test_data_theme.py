@@ -171,3 +171,16 @@ def test_article_count_wording_keeps_automatic_judgement() -> None:
     """원천은 '자동 확정 + 사람 O'를 센다 — 화면이 '홍보실이 확인한 기사만'이라고 사람 확인만 있는 듯 쓰지 않는다."""
     src = (ROOT / "app" / "streamlit_app.py").read_text(encoding="utf-8") + D.COUNT_RULE
     assert "홍보실이 확인한 기사" not in src and "판정·확인된 기사" in D.COUNT_RULE
+
+
+def test_three_column_kpis_only_on_list_hero() -> None:
+    """목록 히어로만 지표 3칸. 성과 분석 히어로(4칸 — '확인을 기다리는 기록' 포함)는 같은 .hero를 써도 한 줄을 지킨다.
+
+    2026-12-18 회귀: '.hero .kpis'를 3칸으로 고정해 성과 분석의 확인 대기 지표가 아랫줄로 떨어졌다.
+    """
+    css = T.css()
+    assert ".hero .kpis{grid-template-columns:repeat(3" not in css
+    assert ".hero.lh .kpis{grid-template-columns:repeat(3" in css
+    assert "class='hero lh'" in T.hero({"releases": 1, "articles": 2, "media": 3}, 0, "2026-12-17")
+    src = (ROOT / "app" / "streamlit_app.py").read_text(encoding="utf-8")
+    assert "<section class='hero' " in src and "확인을 기다리는 기록" in src

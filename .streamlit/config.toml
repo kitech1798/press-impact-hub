@@ -1,10 +1,10 @@
 # 2026 보도자료 성과 허브 — 다크 오로라 테마
 [theme]
 base = "dark"
-primaryColor = "#A78BFA"
-backgroundColor = "#05060B"
-secondaryBackgroundColor = "#151827"
-textColor = "#F4F5FA"
+primaryColor = "#79DAD4"
+backgroundColor = "#070D17"
+secondaryBackgroundColor = "#152335"
+textColor = "#F2F7FC"
 font = "sans serif"
 
 [server]
