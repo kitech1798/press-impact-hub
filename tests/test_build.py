@@ -57,6 +57,8 @@ def test_config_does_not_pin_port() -> None:
     2026-12-18 첫 배포 실패 원인. 로컬 8612는 '허브 실행.bat'의 --server.port로만 준다.
     """
     import tomllib
-    cfg = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    cfg = tomllib.loads((root /".streamlit" / "config.toml").read_text(encoding="utf-8"))
     assert "port" not in cfg.get("server", {})
-    assert "--server.port 8612" in (ROOT / "허브 실행.bat").read_text(encoding="utf-8")
+    assert "--server.port 8612" in (root / "허브 실행.bat").read_text(encoding="utf-8")
