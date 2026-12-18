@@ -62,3 +62,10 @@ def test_config_does_not_pin_port() -> None:
     cfg = tomllib.loads((root /".streamlit" / "config.toml").read_text(encoding="utf-8"))
     assert "port" not in cfg.get("server", {})
     assert "--server.port 8612" in (root / "허브 실행.bat").read_text(encoding="utf-8")
+
+def test_keep_awake_waits_for_real_app_name() -> None:
+    """깨우기 스크립트는 앱 이름이 그려져야 성공으로 본다 — 앱 이름을 바꾸면 여기서 먼저 걸린다."""
+    import keep_awake as K
+    import theme as T
+    assert K.READY_TEXT == T.APP_NAME
+    assert K.APP_URL.startswith("https://") and K.APP_URL.endswith(".streamlit.app/")
