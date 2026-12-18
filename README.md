@@ -54,6 +54,8 @@ Streamlit Cloud는 재시작하면 디스크가 지워진다. 그래서 기록�
    token_uri = "https://oauth2.googleapis.com/token"
    ```
 5. 앱이 시트에 `응답` 탭과 머리글을 스스로 만든다.
+6. `python scripts\format_sheet.py` 한 번 — 머리글·왼쪽 3열 고정, 필터, `확인` 칸 O 드롭다운, **확인 전 기록은 옅은 노랑**(서식만, 값은 안 바꿈. 다시 돌려도 같음).
+   새 답변 알림을 메일로 받으려면 시트에서 **도구 → 알림 설정 → 수정사항 알림 → 변경사항이 생기면**을 켠다.
 
 키 JSON은 깃에 올리지 않는다(`.streamlit/secrets.toml`은 `.gitignore`).
 
