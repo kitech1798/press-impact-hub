@@ -9,7 +9,6 @@ font = "sans serif"
 
 [server]
 enableStaticServing = true   # app/static/img (홈페이지에 없는 보도자료의 HWP 사진)
-port = 8612
 
 [browser]
 gatherUsageStats = false

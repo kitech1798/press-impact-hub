@@ -49,3 +49,14 @@ def test_contact_only_rows_are_not_researchers(tmp_path) -> None:
     assert [x["name"] for x in rels[0]["researchers"]] == ["신명철"] and [x["name"] for x in rels[0]["contacts"]] == ["정수화"]
     assert rels[1]["researchers"] == [] and [x["name"] for x in rels[1]["contacts"]] == ["배건열"]
     assert rels[2] == {"id": "3", "researchers": [], "contacts": []}
+
+
+def test_config_does_not_pin_port() -> None:
+    """config.toml에 server.port를 두면 Streamlit Cloud에서 앱이 8501이 아닌 그 포트로 떠 'Error running app'이 난다.
+
+    2026-12-18 첫 배포 실패 원인. 로컬 8612는 '허브 실행.bat'의 --server.port로만 준다.
+    """
+    import tomllib
+    cfg = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    assert "port" not in cfg.get("server", {})
+    assert "--server.port 8612" in (ROOT / "허브 실행.bat").read_text(encoding="utf-8")
